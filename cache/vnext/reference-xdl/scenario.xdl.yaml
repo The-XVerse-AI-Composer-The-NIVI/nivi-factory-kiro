@@ -1,0 +1,140 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Scenario
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: interactive-drive
+  version: 1.1.0
+  description: Interactive driving with immutable source and a bounded native 
+    session.
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  systemRef:
+    apiVersion: xverse.io/xdl/v1alpha1
+    kind: System
+    namespace: org.xverse.studio.autoverse
+    name: autoverse-demo
+  deploymentRef:
+    apiVersion: xverse.io/xdl/v1alpha1
+    kind: Deployment
+    namespace: org.xverse.studio.autoverse
+    name: local-autoverse
+  initialConditions:
+    driverSurface: native-pygame
+    initialBrakingRequest: 0
+    initialCruiseRequest: false
+    initialReverseRequest: false
+    simulatorAdvancement: public-vehicle-cli-synchronous
+    fixedDeltaSeconds: 0.05
+  steps:
+  - id: start-autoverse
+    actionKind: start
+    targetRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: carla
+    timeDomainId: host-runtime
+    schedule:
+      at: 0
+      unit: s
+    action:
+      operation: run-autoverse-platform
+  observers:
+  - id: autoverse-telemetry
+    targetRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: vehicle-speed-flow
+    timeDomainId: host-runtime
+    samplingIntent: Bounded latest interface observations; source simulation 
+      time unavailable and receipt age separate.
+    payloadSchema: urn:xverse:studio:autoverse:telemetry:v1
+    unitSemantics: per-field
+    evidenceSinkRef: urn:xverse:studio:autoverse:journal
+  - id: native-vehicle-speed
+    targetRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: vehicle-speed-flow
+    timeDomainId: host-runtime
+    samplingIntent: Host-scheduled pulls of native capacity-one coalesce-latest 
+      taps, at most250 plus final cutoff. Original native source clock is 
+      separate and unmapped; coalescing degrades evidence.
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    evidenceSinkRef: urn:xverse:argus:public-maestro-execution
+  - id: native-vcu-throttle
+    targetRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: vcu-throttle-flow
+    timeDomainId: host-runtime
+    samplingIntent: Host-scheduled pulls of native capacity-one coalesce-latest 
+      taps, at most250 plus final cutoff. Original native source clock is 
+      separate and unmapped; coalescing degrades evidence.
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    evidenceSinkRef: urn:xverse:argus:public-maestro-execution
+  - id: native-vcu-brake
+    targetRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: vcu-brake-flow
+    timeDomainId: host-runtime
+    samplingIntent: Host-scheduled pulls of native capacity-one coalesce-latest 
+      taps, at most250 plus final cutoff. Original native source clock is 
+      separate and unmapped; coalescing degrades evidence.
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    evidenceSinkRef: urn:xverse:argus:public-maestro-execution
+  metrics:
+  - id: reported-speed
+    observerIds:
+    - autoverse-telemetry
+    calculationRef: urn:xverse:studio:autoverse:reported-speed-intent:v1
+    unitSemantics: km/h
+    acceptance: Opaque metric intent only; no compatible evaluator or verdict is
+      claimed.
+  acceptanceIntent: Operate the complete simulation through public Maestro, 
+    carry VCU-boundary payloads through native X-COM, and inspect original Argus
+    evidence.
+extensions:
+  io.xverse.experiment:
+    schemaVersion: '0.1'
+    kind: scenario-intent
+    target:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: Scenario
+      namespace: org.xverse.studio.autoverse
+      name: interactive-drive
+    seed:
+      value: 0
+      unitSemantics: not-a-determinism-claim
+    parameters: []
+    fidelityLimitations:
+    - An interactive external runtime; no deterministic replay or scientific 
+      model equivalence is claimed.
+  io.xverse.studio.native-runtime:
+    version: '1.0'
+    kind: scenario
+    providerId: autoverse.platform
+    contractRef: urn:xverse:studio:autoverse:platform:1.0
+    durationSeconds: 600
+    inputSurface: native-pygame

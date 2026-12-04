@@ -1,0 +1,8 @@
+version: '0.1'
+status: defined
+created: '2026-11-10T13:30:00+01:00'
+note: recipe only — not built yet. Build it once through /nivi (BUILD-REQUEST.md); its H2 makes v1.0 a candidate, then certify + PO release.
+refs:
+  vecu/adaptive_autosar_ecus: 5be08aa8ea455247c415ecf7492d5f87ad584609   # committed baseline the build starts from
+image_tag: null
+consumers: []

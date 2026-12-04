@@ -1,0 +1,42 @@
+# NIVI Factory: only the factory itself is versioned; run data, deliveries and local copies stay out.
+
+patches/
+releases/
+requests/
+registry/
+journal/
+deliveries/
+cache/*
+!cache/catalog/
+!cache/vnext/
+cache/vnext/*
+!cache/vnext/reference-xdl/
+lessons/*
+!lessons/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/*
+!cache/catalog/
+!cache/vnext/
+cache/vnext/*
+!cache/vnext/reference-xdl/
+*.log
+*.bak*
+.env
+*.keystore
+*.jks
+*.pem
+*.key
+
+# v0.20: this PC's paths (install.sh --autoverse / --workspace), never shared
+config.local.yaml
+# v0.20: knowledge bases live in knowledge/; only their sources are versioned
+knowledge/*/kb/
+knowledge/*/chroma/
+knowledge/*/raw/
+knowledge/*/.venv/
+!tests/fixtures/*.log
+
+# Kiro edition
+nivi-work/
+apm_modules/

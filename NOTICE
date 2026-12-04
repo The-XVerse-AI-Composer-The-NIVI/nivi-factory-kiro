@@ -1,0 +1,7 @@
+NIVI Factory — Kiro edition
+Copyright 2026 The X-Verse AI Composer — The NIVI
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This package references, but does not include, third-party projects: Eclipse S-CORE, CARLA, Eclipse Zenoh,
+QNX SDP (licensed separately; never bundled), Kiro and Microsoft APM.

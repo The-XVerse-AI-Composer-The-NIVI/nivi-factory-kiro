@@ -1,0 +1,149 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Deployment
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: local-autoverse
+  version: 1.1.0
+  description: Native Linux Autoverse installation; other Studio hosts remain 
+    independently supported.
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  systemRef:
+    apiVersion: xverse.io/xdl/v1alpha1
+    kind: System
+    namespace: org.xverse.studio.autoverse
+    name: autoverse-demo
+  targets:
+  - id: carla-target
+    targetClass: process
+    capabilities:
+    - autoverse-carla
+    lifecycle: &id001
+      prepare: autoverse-prepare
+      ready: autoverse-ready
+      start: autoverse-start
+      stop: autoverse-stop
+      failure: autoverse-failure
+  - id: vcu-target
+    targetClass: process
+    capabilities:
+    - autoverse-vcu
+    lifecycle: *id001
+  - id: someip-bridge-target
+    targetClass: container
+    capabilities:
+    - autoverse-someip-bridge
+    lifecycle: *id001
+  - id: score-target
+    targetClass: container
+    capabilities:
+    - autoverse-score
+    lifecycle: *id001
+  - id: android-target
+    targetClass: container
+    capabilities:
+    - autoverse-android
+    lifecycle: *id001
+  - id: driver-target
+    targetClass: process
+    capabilities:
+    - autoverse-driver
+    lifecycle: *id001
+  artifacts:
+  - id: autoverse-contract
+    artifactKind: integration-contract
+    version: 1.0.0
+    sourceRef: urn:xverse:studio:autoverse:platform:1.0
+    digest: 
+      sha256:589031ffd0238fab83c580ea790c14dc0342873d2411f5ca3ae17a6a18e48f88
+    maturity: prototype
+    limitations:
+    - The contract file is packaged; actual images, binaries and services 
+      require separately pinned installation identities.
+  bindings:
+  - id: carla-binding
+    logicalRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: carla
+    realizationClass: simulated
+    targetId: carla-target
+    artifactIds:
+    - autoverse-contract
+    lifecycle: *id001
+  - id: vcu-binding
+    logicalRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: vcu
+    realizationClass: virtual
+    targetId: vcu-target
+    artifactIds:
+    - autoverse-contract
+    lifecycle: *id001
+  - id: someip-bridge-binding
+    logicalRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: someip-bridge
+    realizationClass: virtual
+    targetId: someip-bridge-target
+    artifactIds:
+    - autoverse-contract
+    lifecycle: *id001
+  - id: score-binding
+    logicalRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: score
+    realizationClass: virtual
+    targetId: score-target
+    artifactIds:
+    - autoverse-contract
+    lifecycle: *id001
+  - id: android-binding
+    logicalRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: android
+    realizationClass: virtual
+    targetId: android-target
+    artifactIds:
+    - autoverse-contract
+    lifecycle: *id001
+  - id: driver-binding
+    logicalRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: System
+      namespace: org.xverse.studio.autoverse
+      name: autoverse-demo
+      element: driver
+    realizationClass: virtual
+    targetId: driver-target
+    artifactIds:
+    - autoverse-contract
+    lifecycle: *id001
+  readiness:
+    requiredConditions:
+    - autoverse-installation-pinned
+    - docker-and-components-available
+    - exclusive-demo-ownership
+    failurePolicy: fail-fast

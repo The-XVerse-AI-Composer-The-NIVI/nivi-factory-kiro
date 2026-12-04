@@ -1,0 +1,53 @@
+# Default Studio scenario (W, C, X, Z, C, S) as §4 key events. Default scenario deltas are pulsed (T-02); the bridge ignores the source 0 (model.py).
+- id: SYS-T-02-cc
+  ego: {speed_kmh: 40}
+  target: {distance_m: 100000000, speed_kmh: 300}
+  duration_s: 30
+  events:
+    - {t: 0.0, key: vcu/control/cc_engage_sts, value: "true"}
+    - {t: 5.0, key: vehicle/control/delta_speed, value: -5}
+    - {t: 5.05, key: vehicle/control/delta_speed, value: 0}
+    - {t: 12.0, key: vehicle/control/delta_speed, value: 5}
+    - {t: 12.05, key: vehicle/control/delta_speed, value: 0}
+    - {t: 20.0, key: vehicle/control/delta_speed, value: 5}
+    - {t: 20.05, key: vehicle/control/delta_speed, value: 0}
+- id: SYS-T-07
+  ego: {speed_kmh: 40}
+  target: {distance_m: 100000000, speed_kmh: 300}
+  duration_s: 40
+  sweep: {ego.speed_kmh: [30, 40, 60, 80]}
+  events:
+    - {t: 0.0, key: vcu/control/cc_engage_sts, value: "false"}
+    - {t: 3.0, key: vcu/control/cc_engage_sts, value: "true"}
+    - {t: 8.0, key: vehicle/control/delta_speed, value: -5}
+    - {t: 14.0, key: vehicle/control/delta_speed, value: 5}
+    - {t: 32.0, key: vcu/control/cc_engage_sts, value: "false"}
+- id: SYS-T-09
+  ego: {speed_kmh: 40}
+  target: {distance_m: 100000000, speed_kmh: 300}
+  duration_s: 40
+  sweep: {ego.speed_kmh: [30, 40, 60, 80]}
+  events:
+    - {t: 0.0, key: vcu/control/cc_engage_sts, value: "false"}
+    - {t: 3.0, key: vcu/control/cc_engage_sts, value: "true"}
+    - {t: 8.0, key: vehicle/control/delta_speed, value: -5}
+    - {t: 14.0, key: vehicle/control/delta_speed, value: 5}
+    - {t: 32.0, key: vcu/control/cc_engage_sts, value: "false"}
+- id: SYS-T-10
+  ego: {speed_kmh: 40}
+  target: {distance_m: 100000000, speed_kmh: 300}
+  duration_s: 20
+  events:
+    - {t: 0.0, key: vcu/control/cc_engage_sts, value: "false"}
+    - {t: 3.0, key: vcu/control/cc_engage_sts, value: "true"}
+# Latch variant (C-03-e/f): C at 40 km/h, one X(+5), source never sends 0; the bridge forwards the delta and sends its own 0
+# reset 100 ms later (modelled in model.py). hpc must give target 45 exactly once.
+- id: SYS-T-07-latch
+  ego: {speed_kmh: 40}
+  target: {distance_m: 100000000, speed_kmh: 300}
+  duration_s: 20
+  events:
+    - {t: 0.0, key: vcu/control/cc_engage_sts, value: "false"}
+    - {t: 3.0, key: vcu/control/cc_engage_sts, value: "true"}
+    - {t: 8.0, key: vehicle/control/delta_speed, value: 5}
+    - {t: 18.0, key: vcu/control/cc_engage_sts, value: "false"}

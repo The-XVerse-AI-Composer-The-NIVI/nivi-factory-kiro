@@ -1,0 +1,341 @@
+# NIVI Factory configuration (design §10, §11, §18, §20)
+paths:
+  autoverse: ~/xverse-ws/autoverse  # v0.26 (P-003): the new X-Verse's pinned install = clone source. ~/autoverse is
+                                    # the PO's personal demo tree: the factory never uses it (constitution v1.12)
+  tryout_root: nivi-work            # Kiro edition: all work stays inside this repo (relative to the factory).
+                                    # On a full X-Verse machine set ~/xverse-tryout in config.local.yaml
+  score_kb: ~/score-kb
+  xverse_kb: ~/xverse-kb
+base_branch: HEAD                   # v0.26: the commit each workspace repo is on (the installed pin), no branch name
+models:
+  opus: claude-opus-5-5
+  sonnet: claude-sonnet-5-5
+  haiku: claude-haiku-5-5
+limits:
+  review_rounds: 3            # GO / RETURN loops before asking the human
+  attempts_per_tier: 3        # escalation ladder: sonnet x3 -> opus x3 -> human
+  parallel_crews: 2
+  harness_cpus: 8          # v0.23.20: CPU cap per test container (a harness may set run.cpus); 16-core machine, 2 crews
+  heavy_slot: true         # v0.23.23: harnesses marked `heavy: true` run their Phase B checks one at a time on the machine (agents' quick checks never wait)
+  baseline_runs: 3          # v0.24: B1 runs the untouched repo this many times; a test failing in ANY run is baseline red (may fail later); every other test must pass
+  lint_fix_rounds: 3
+  interview_questions_per_round: 4
+  max_context_tokens: 8000000 # per Phase B run (input + cache); above it the run stops at a human node (§21)
+  # effort: {sw-architect: high}   # optional per-role override of phaseb.py EFFORT
+  s0_max_sys: 12              # SYS in the S0 package; the rest goes to a deferred <key>#S1 package (§21.4)
+  continuations: 3            # fresh sessions after a turn cap, per attempt (§21.4)
+  small_diff_lines: 200       # code reviews of diffs up to this size (and config / delta reviews) run on Sonnet (§21.7)
+  # max_turns: {builder: 40, test-writer: 40}   # optional per-role override of phaseb.py TURN_CAP
+  # llm_timeout_min: 45        # wall-clock cap of one LLM session (default 45)
+  # llm_timeout_min_by_role: {builder: 60}   # v0.27.1: optional per-role session cap; a first cap = continue, not an attempt
+disk: {min_free_gb: 30, target_free_gb: 50, hard_min_gb: 15, path: '~'}   # v0.13b diskguard.py: clean below min up to target; pause (disk-full) below hard (15 GB: one S-CORE integration build needs > 12 GB)
+thin: {sys_per_ecu: 8, sys_total: 30, scenarios: 15}   # thin system level caps (uc_tools.py check CHK-22..24, §21.6)
+flow: company                 # company (default, v0.8): contract first, every impacted ECU's teams in parallel, automatic sign-off
+                              # per ECU at integration, ONE system integration + ONE H2 (fewest fixed-cost passes, §21.9)
+                              # increments: S0 app -> S1 one ECU -> S2 all ECUs. FUTURE / when more tokens are available: each
+                              # increment re-runs architecture, integration, system tests and H2 (~3-5 M tokens each), in
+                              # exchange for earlier end-to-end feedback. Kept working: set flow: increments and stage: S0.
+autonomy: human               # human (default): the PO answers every human node (/nivi resume). autonomous: a scripted policy
+                              # (no LLM) answers allowed nodes once each; quota stops, merge conflicts, environment faults and
+                              # anything touching the deployed X-Verse stay with the PO; H2 only on a fully green candidate.
+                              # Per request: requests/REQ-nnn/settings.yaml {flow, autonomy}; the board's Modes tab sets both.
+stage: S0                     # used only with flow: increments (S0 vertical slice -> S1 one ECU -> S2 full feature, §18.2)
+# v0.15 live run (liverun.py, B14 "S2 simulation"): UC §3 ECU name -> what must run on the local X-Verse.
+# v0.18: liverun.ecu_runtime is also the ECU catalogue of the board (stack, role): one entry per X-Verse ECU.
+# Deterministic (no LLM): `liverun.py init` builds stack/screenshot/logcat from this. Add an ECU here once, reuse forever.
+liverun:
+  carla: {host: 127.0.0.1, port: 2000, ego_roles: [hero, ego_vehicle]}
+  ecu_runtime:
+    # v0.19.25 (PO, 2026-11-10): `teams` = the minimum to classify the ECU: its platform teams (the stack) and its app
+    # teams (design §1.1/§1.2). uc_tools.py check CHK-27 checks UC §11.3 against it, phaseb.py B2 the work packages;
+    # a UC ECU missing here is warning CHK-28. Focus of the factory: S-CORE ADAS / AD; the other ECUs are peers.
+    score-adas:
+      containers: [docker_setup-adas_score-1]
+      stack: S-CORE
+      sia:                                  # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+        adapter: container
+        transports: [someip]
+        twin_service: score-adas
+        iface: eth0
+        bench_copy:                         # the installed score-adas as-is (baseline runs): image + read-only mounts,
+          - name: score                     # with its bridge-e2e in one netns sharing /tmp (vsomeip unix sockets), as on the host
+            image: docker_setup-adas_score:latest
+            pre_net: "true"
+            mounts: ["{autoverse}/vecu/s-core/cc_s-core:/home/source:ro", "eclipse-s-core-bazel-cache:/var/cache/bazel:ro",
+                     "{bench}-score-adas-tmp:/tmp"]
+            extra_args: [--shm-size, 2g, --security-opt, seccomp=unconfined, --cap-add, NET_ADMIN]
+            entrypoint: setarch
+            command: [-R, deployment/xverse/docker_setup/entrypoint.sh]
+            settle_s: 8
+          - name: bridge
+            image: zenoh-someip-bridge:latest   # the bridge-e2e image
+            netns: score
+            mounts: ["{bench}-score-adas-tmp:/tmp"]
+            env: {ZENOH_MODE: peer, ZENOH_CONNECT: "{router}"}
+            workdir: /opt/bridge
+            command: [bash, -c, "cd build && ./gateway"]
+            settle_s: 4
+      role: "ADAS ECU (AEB, cruise control)"
+      teams:
+        platform: [SCORE-COM, SCORE-PER, SCORE-CFG, SCORE-LCM, SCORE-ORC, SCORE-LOG, SCORE-DIAG, SCORE-SEC, SCORE-TIME,
+                   SCORE-BASE, SCORE-INT, SCORE-AI, XV-HPC]
+        app: [sw-app-adas]
+      health:              # v0.19.15: checked before and after every drive (liverun.py health); PR-005 gatewayd crash
+        container: docker_setup-adas_score-1
+        processes: [aeb_main, gatewayd, someipd, cruise_control_main]
+      # v0.26 (P-003): built in the S-CORE devcontainer that mounts THIS tree ({autoverse}/vecu/s-core, found by
+      # devcontainer-for.sh), whose Bazel outputs the ECU container uses; same targets as make.sh without its image
+      # build (rule 4); //score/aeb only when the tree has it. The ECU container is restarted only if it runs.
+      deploy:
+        - "C=$({scripts}/devcontainer-for.sh {autoverse}/vecu/s-core) && docker exec -u vscode -w /workspaces/s-core/cc_s-core $C bash -lc 'T=\"//tests/integration:cruise_control_someip_config //tests/integration/gatewayd //tests/integration/someipd //score/cruise_control:cruise_control_main\"; [ -d score/aeb ] && T=\"$T //score/aeb:aeb_main\"; bazel build $T'"
+        - "C=$({scripts}/devcontainer-for.sh {autoverse}/vecu/s-core) && docker exec -u vscode -w /workspaces/s-core/cc_s-core $C bash -lc 'for d in tests/integration/*_probe; do [ -f $d/BUILD.bazel ] || [ -f $d/BUILD ] || continue; bazel build //$d/... || exit 1; done'"
+        - "if [ -n \"$(docker ps -q -f name=^docker_setup-adas_score-1$)\" ]; then docker restart docker_setup-adas_score-1; fi"
+    hpc:                   # REQ-002 (UC-002 OP-21): QNX 8.0 twin in QEMU/KVM, QNX Hypervisor host (PVM) running S-CORE
+      containers: [hpc-qnx-runner]          # runner container that boots the QNX VM (proposed; confirmed in Phase B)
+      stack: "QNX 8.0 + QNX Hypervisor · S-CORE"
+      sia:                                  # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+        adapter: qnx-runner
+        transports: [someip]
+        vecu: vecu/hpc
+        archive: "hpc_bundle*.tar*"
+        pvm_exec: /runner/pvm-exec
+        iface: br0
+        net_alias: 172.31.42.99/24          # the PVM address 172.31.42.20 is baked into the image: bench gets the subnet
+        image_repo: xverse-hpc/hpc-qnx-runner
+        release_image: xverse-hpc/hpc-qnx-runner:66a6b9f   # the enrolled runner (hpc-enrolment.json); run, never retagged
+        cpus: 3
+        memory: 6g
+        companions:                         # the card's own bridge (PR-007, hpc_host.bridge_argv), on the bench network
+          - name: bridge
+            image: zenoh-someip-bridge:latest   # the enrolled bridge_image (SYS-17 names :studio-6000fa7: see SYS-T-02)
+            pre_net: "ip addr add 172.31.42.1/24 dev eth0 && ip route replace 224.244.224.245/32 dev eth0"
+            mounts: ["{root}/vecu/hpc/runner:/opt/hpc-bridge:ro",
+                     "{root}/vecu/hpc/runner/vsomeip.bridge-hpc.json:/opt/bridge/config/vsomeip.gateway.json:ro"]
+            env: {VSOMEIP_CONFIGURATION: /opt/hpc-bridge/vsomeip.bridge-hpc.json, ZENOH_MODE: peer,
+                  ZENOH_CONNECT: "{router}"}
+            workdir: /opt/bridge
+            command: [bash, -c, "cd build && ./gateway"]
+            settle_s: 4
+      role: "HPC: S-CORE ADAS apps (cruise control; AEB / radar fusion later) on the QNX Hypervisor PVM"
+      status: new
+      teams: {platform: [SCORE-COM, XV-HPC], app: [sw-app-adas]}
+      health:              # P-005: the runner's own probe (healthcheck.sh) + the PVM process list the runner polls
+        studio_only: true                   # only under Studio (card autoverse-hpc); legacy health skips it
+        container: hpc-qnx-runner
+        docker_health: healthy              # docker inspect .State.Health.Status (healthcheck /opt/hpc/healthcheck.sh)
+        pidin: /run/hpc/pidin               # PVM `pidin` output kept fresh by the runner (pidin-poll.sh)
+        pvm_processes: [someipd, gatewayd, cruise_control]
+    xcom-gateway:
+      containers: [bridge-e2e, autoverse-zenoh-router]
+      stack: X-COM
+      sia: {adapter: container, transports: [zenoh, someip], router: true, twin_service: [zenoh-router, bridge-e2e]}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "Zenoh router + SOME/IP bridges"
+      teams: {platform: [XV-XCOM, XV-HPC], app: []}          # runs no S-CORE (design §1)
+    xverse-studio:                                # v0.20: X-Verse vNext infrastructure, not a vehicle ECU (no containers)
+      stack: X-Verse vNext
+      sia: {adapter: studio, api_port: 8881}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "Studio providers and realizations; platform XDL, Maestro, X-COM library, Argus"
+      repos: [xverse-studio, xverse-platform]     # try-out worktrees of the vNext workspace, local nivi/* branches only
+      teams: {platform: [XV-STUDIO, XV-PLATFORM], app: []}
+    aaos-cluster:
+      containers: [cuttlefish-orchestration-cont]
+      adb: localhost:6520
+      stack: Android AAOS
+      sia: {adapter: android, transports: [zenoh]}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "instrument cluster HMI"
+      teams: {platform: [XV-AAOS, XV-HPC], app: [sw-app-cluster-hmi, sw-app-hmi]}   # XV-HPC: only the Cuttlefish VM
+    carla-sim:
+      processes: [CarlaUE4-Linux, run_autoverse.py]
+      stack: CARLA 0.9.15
+      sia: {adapter: host-process, transports: [zenoh]}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "vehicle + world simulation (test environment, not a product ECU)"
+      teams: {platform: [XV-SIM, XV-HPC], app: [sw-app-vehicle-motion]}   # app: virtual vehicle / manual control (Python)
+    vcu:
+      # the launcher starts `python3 main.py` in vecu/vcu_zenoh/src (its cmdline has no path; liverun matches cwd + args)
+      processes: [vcu_zenoh/src/main.py]
+      stack: Zenoh-native Python (host)
+      sia: {adapter: host-process, transports: [zenoh]}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "vehicle control unit: brake / throttle arbitration, CC cancel"
+      teams: {platform: [XV-XCOM, XV-HPC], app: [sw-app-vehicle-motion]}  # XV-XCOM: the Zenoh client; XV-HPC: the host
+    opensovd-gateway:
+      containers: [opensovd-gateway]
+      stack: S-CORE diagnostics (eclipse-score inc_diagnostics OpenSOVD gateway, Rust)
+      sia: {adapter: container}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "diagnostics gateway (SOVD)"
+      teams: {platform: [SCORE-DIAG, XV-HPC], app: [sw-app-diagnostics]}
+    radar-fusion-capi:
+      # default radar ECU of the launcher (AUTOVERSE_RADAR_ECU=linux): the CAPI Docker ECU. Variants: qnx / qnx-hyp
+      # (QEMU twin, container xverse-adaptive-autosar-qnx), qnx-rpi4 / qnx-qcom8755 (boards at 172.31.42.22: no factory
+      # runtime work while a board is on the net, constitution v1.3), score-rpi4 (fusiond on S-CORE: another ECU).
+      containers: [xverse-adaptive-autosar]
+      stack: CAPI AUTOSAR Adaptive (Linux container; QNX twin / board variants)
+      sia: {adapter: container, transports: [someip]}   # P-006 SIA adapter (sia_adapters.py) + transports of the ECU
+      role: "radar fusion: obstacle level 0..3 (WarningService 0x0BB9)"
+      teams: {platform: [AP-COM, AP-LCM, AP-LOG, AP-SEC, AP-UCM, AP-BASE, AP-INT, XV-HPC], app: [sw-app-adas]}
+  # P-005 (2026-11-14): under X-Verse Studio (process `detect` running) the live stack is Studio's, not the old
+  # launcher's: no run_autoverse.py, no router container, the Zenoh router is Studio's `zenohd` process; the ECU
+  # containers come from the card in use (the first card whose containers all run, the UC's card first). ECUs in
+  # `launcher_ecus` are realized by Studio itself (their legacy containers/processes do not apply); the card's ECUs
+  # are replaced by the card's containers; every other UC ECU keeps its ecu_runtime entry (e.g. the cuttlefish).
+  studio_stack:
+    detect: /.venv/bin/xverse-studio
+    router_process: zenohd
+    processes: [vcu_zenoh/src/main.py, CarlaUE4]
+    launcher_ecus: [xcom-gateway, carla-sim, vcu, xverse-studio]
+    cards:
+      # driver: the card's input surface; native-pygame = Studio's pygame window (always publishes the pedals, never
+      # yields, no driver API): liverun.py drive refuses it in preflight and the PO drives attended (P-005 review)
+      hpc: {name: autoverse-hpc, ecus: [hpc], containers: [hpc-qnx-runner, hpc-someip-bridge], driver: native-pygame}
+      linux: {name: autoverse-platform, ecus: [score-adas], containers: [docker_setup-adas_score-1, bridge-e2e],
+              driver: native-pygame}
+  # v0.17 (PR-003): the live X-Verse is the factory's virtual ECU bench. Compose service names used by the teams'
+  # ECU bench tests (*/container/* ITCs) -> containers of the running stack (scripts/xv-compose).
+  bench_services:
+    score-adas:   docker_setup-adas_score-1
+    adas_score:   docker_setup-adas_score-1
+    bridge-e2e:   bridge-e2e
+    zenoh-router: autoverse-zenoh-router
+    opensovd-gateway: opensovd-gateway
+
+# v0.19: the factory's isolated verification twin (scripts/xvtwin.py). A copy of the X-Verse ECU layer on its own
+# Docker network and subnet, with its own Zenoh router (own Zenoh domain), built from a snapshot of the committed
+# try-out code. Factory-owned: the teams' ECU bench tests (also lifecycle and throw-away containers) run here instead
+# of on the PO's stack. Never touches the live X-Verse, its network (172.31.42.0/24), router or volumes.
+twin:
+  policy: existing-first            # v0.19.5 PO rule: tests run on the existing vECUs; a copy of an existing ECU only when they cannot run the tests AND the PO accepts (xvtwin.py up --reason --po-approved); new ECUs are allowed
+  subnet: 172.31.142.0/24           # live: 172.31.42.0/24 (rewritten in config copies)
+  live_prefix: "172.31.42."
+  router_host_port: 17447           # the twin router on 127.0.0.1 only (stimuli, recording, traces.py capture)
+  services:
+    zenoh-router:
+      image: eclipse/zenoh:1.3.4
+      ip: 10
+    bridge-e2e:
+      image: zenoh-someip-bridge:latest          # the user's image, run as-is (never rebuilt / retagged)
+      ip: 2
+      repo: bridges/someip                        # clone dir under ~/xverse-tryout/<feature>/ (git archive of HEAD)
+      subdir: zenoh-someip-bridge
+      mount: /opt/bridge
+      rewrite: [config/*.json]
+      cap_add: [NET_ADMIN]
+      env: {ZENOH_MODE: client, SD_MULTICAST: 224.0.0.1}
+      zenoh_env: ZENOH_CONNECT
+      command: ["bash", "-c", "ip route replace \"$SD_MULTICAST/32\" dev eth0 && if [ ! -x /opt/bridge/build/gateway ]; then cd /opt/bridge && cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build -j\"$(nproc)\"; fi && cd /opt/bridge/build && ./gateway"]
+    score-adas:                                   # opt-in (--with score-adas): builds its runtime targets once
+      optional: true
+      image: docker_setup-adas_score:latest
+      ip: 3
+      repo: vecu/s-core
+      subdir: cc_s-core
+      mount: /home/source
+      rewrite: [deployment/xverse/docker_setup/vsomeip*.json]
+      cap_add: [NET_ADMIN]
+      shm_size: 2gb
+      security_opt: [seccomp:unconfined]
+      env: {GLOBAL_TIMEOUT: "240 minutes", SDV_DIAGNOSTIC_LISTEN: "0.0.0.0:7691"}
+      bazel_volume: /var/cache/bazel              # factory volume xvt-<feature>-twin-bazel (diskguard: xvt-*)
+      prepare: "cd /home/source && bazel build //score/... //tests/integration/... 2>&1 | tail -20"
+      entrypoint: ["setarch", "-R", "deployment/xverse/docker_setup/entrypoint.sh"]
+      working_dir: /home/source
+# v0.20 X-Verse vNext (Studio, XDL, Maestro, X-COM, Argus; constitution v1.10). scripts/xdl_bridge.py reads this.
+# Portable: no machine path. The workspace is $XVERSE_WS, else `workspace` below; every other path is relative to it.
+# A missing folder is reported by `xdl_bridge.py doctor` and the factory stays in mode liverun.
+vnext:
+  workspace: ~/xverse-ws                           # the new X-Verse: read + deploy-to-test only (rule 1b, v1.12)
+  # v0.26: the PO's own local fixes kept as patch files in the workspace root. A deploy offers to take a listed patch
+  # off when it touches the delivery's files and puts it back on undo (recorded); any other own edit stops the deploy.
+  local_patches: ["local-*.patch", "native-transport-*.patch"]
+  platform: xverse-platform                        # public main; `xdl` via `uv run --frozen --project <platform>`
+  studio: xverse-studio                            # feat/autoverse-reproduction-guide 382c157 (2026-11-11)
+  env: env.sh                                      # optional pinned toolchain (uv / Node / Python); else uv on PATH
+  # v0.21: scripts/studio_run.py (verification through Studio's API); paths relative to the workspace
+  studio_run:
+    autoverse_root: autoverse                      # the Studio installation (pinned sources of the handoff manifest)
+    native_bridge: private/native-bridge-release   # admitted native X-COM bridge build (build_native_bridge.py)
+    data_dir: private/studio-data
+    port: 8881
+    launcher_log: studio.log
+  # the maintainer's 8-file Autoverse project, extracted by xdl_bridge.py into cache/vnext/reference-xdl
+  reference_zip: xverse-studio/evidence/studio/autoverse-reproduction-20261110/autoverse-development.zip
+  baseline_plan: sha256:40f813c0adec313f855c3159484dc2293684bc79013291b1490b477bb35fdcd4
+  pinned_platform: 12615d402ba16cde3cd48c55b70aca464ea90261           # Studio's pin; unpublished on 2026-11-10
+  profile_schemas:
+    - xverse-studio/services/studio-api/src/xverse_studio/profiles/native-runtime-v1.schema.json
+    - xverse-platform/xdl/profiles/experiment-lite-v0.1.schema.json
+  # factory ECU (liverun.ecu_runtime) -> System element of the Autoverse XDL; ECUs not listed are not in that System
+  elements: {score-adas: score, vcu: vcu, xcom-gateway: someip-bridge, aaos-cluster: android, carla-sim: carla}
+  # XDL route (System flow `<route>-flow`) -> Zenoh key. Source: xverse-studio c8e05dd providers/autoverse/
+  # native_signals.py + controls.py, and the signal catalog for the radar keys. Routes that run only on SOME/IP
+  # between someip-bridge and score (cruise-input, cruise-output, controller-*) have no Zenoh key.
+  routes:
+    driver-throttle: vehicle/command/acc_pedal_sts
+    driver-brake: vehicle/command/brake_pedal_sts
+    driver-steering: vehicle/command/steer_sts
+    driver-cruise: vehicle/control/cc_engage_req
+    driver-reverse: vehicle/control/reverse_req
+    driver-speed-change: vehicle/control/delta_speed
+    vehicle-speed: vehicle/status/velocity_status
+    vehicle-clock-seconds: vehicle/status/clock_status
+    vcu-cruise-status: vcu/control/cc_engage_sts
+    vcu-throttle: vcu/control/throttle_cmd
+    vcu-brake: vcu/control/brake_cmd
+    vcu-reverse-status: vcu/control/reverse_sts
+    vcu-brake-status: vcu/control/brake_sts
+    cruise-throttle: adas/cruise_control/thruttle_req     # Studio's key; the signal catalog has adas_throttle_req = .../throttle_req
+    cruise-target: adas/cruise_control/target_speed
+    radar-distance: adas/radar_sensor/near_obstacle_distance
+    obstacle-level: adas/radar_fusion/near_obstacle_level
+    driver-speed-inhibit: vehicle/control/speed_publish_inhibit   # inferred: Studio names no key; the catalog's fault-sim "I" key
+
+# v0.22: machine paths of toolchains outside the build images (harness `run.mounts` use them as ${KEY}). Defaults only:
+# each computer sets its own in config.local.yaml (gitignored). QNX: the SDP from QNX Software Center and the licence.
+# P-006 (2026-11-15): System Integration Architect — the link between the teams (scripts/sia.py, roles/system-integration-
+# architect.md, agent nivi-sia). The ECU adapters are in each ecu_runtime entry (`sia:`); the router ECU is the one
+# with `sia.router: true`.
+sia:
+  exec_timeout_s: 60           # one experiment inside an ECU (sia.py exp)
+  probe_seconds: 12            # capture window per probe run (Zenoh + SOME/IP)
+  spike_minutes: 40            # A4i time box of the agent session (P-006 limits: below one live run)
+  standing_po_go: null         # a PO's standing go for SIA benches ("<PO, date>"); null = ask every time (default)
+  router_image: eclipse/zenoh:1.3.4   # the bench's own Zenoh router (the X-Verse router image; never the PO's router)
+  bench_router_port: 17448     # 127.0.0.1 port of the bench router (the PO's router keeps 7447)
+
+machine:
+  qnx_sdp: ~/qnx800
+  qnx_license: ~/.qnx
+
+# v0.20.5: the S-CORE module(s) behind each platform team (names as in the S-CORE known_good / MODULE.bazel).
+#  - B2 check: a package of the team must be in a repo that depends on one of them (bazel_dep), else the architect
+#    moves the work to the team that owns it or records `module_free: "<reason>"` (REQ-001: a SCORE-LCM crew for a
+#    startup script cost 12 sessions / 4.3 M context; cc_s-core does not use score_lifecycle). An owned path that
+#    contains one of the team's `markers` also counts (the team's own stack outside Bazel).
+#  - crews (builder, test writer, code reviewer) get the module's sources at the commit the repo pins (git_override),
+#    read-only under cache/modules, with its own working examples listed first (module_src.py).
+#  SCORE-ORC and SCORE-INT have no single module: not mapped, not checked.
+team_modules:
+  SCORE-COM:
+    modules: [score_communication, score_someip_gateway]
+    examples:
+      score_communication: [score/mw/com/example, score/mw/com/test]
+      score_someip_gateway: [score/gatewayd/test, score/someipd/test, tests]
+  SCORE-BASE: {modules: [score_baselibs]}
+  SCORE-PER: {modules: [score_persistency]}
+  SCORE-CFG: {modules: [score_config_management]}
+  SCORE-LCM: {modules: [score_lifecycle]}
+  SCORE-LOG: {modules: [score_logging]}
+  SCORE-TIME: {modules: [score_time]}
+  SCORE-DIAG: {modules: [score_diagnostics], markers: [OpenSOVD]}   # REQ-001: the OpenSOVD gateway is this team's
+  SCORE-SEC: {modules: [score_security_crypto]}
+  SCORE-AI: {modules: [score_ai_platform]}
+
+# v0.20.6: SWE.4 quality evidence of every C++ crew change in a Bazel repo (scripts/quality.py; no LLM, runs in the warm
+# check image after the harness and static analysis passed; written to <team>/evidence/quality/<attempt>/ and given to
+# the code reviewer). Thresholds in % of the CHANGED production lines; 0 = report only (v1.0: QM features).
+# ISO 26262-6 Table 9 for later ASIL work: statement coverage highly recommended for ASIL A-B, branch for B-D, MC/DC
+# for D (MC/DC is not measured here). Mutation score is a test-strength measure, not an ISO 26262 metric.
+quality:
+  enabled: true
+  coverage: {min_diff_line: 0, min_diff_branch: 0}
+  mutation: {enabled: true, max_mutants: 12, timeout_s: 300, min_score: 0}
+  misra: {enabled: true, blocking: false}       # MISRA C++:2023 via the CodeQL pack in the S-CORE image; the repo's
+                                                # coding-standards.yaml (deviations, disapplied rules) applies if present

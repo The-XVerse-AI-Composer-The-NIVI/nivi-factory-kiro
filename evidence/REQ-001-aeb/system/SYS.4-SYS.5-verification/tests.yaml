@@ -1,0 +1,99 @@
+# uc_row = UC-001 §13 table row "13:<first SYS id>". Runnable rows: ECU-level replay bench (ITC-10 cases in the integrated harness image).
+# needs_runtime rows: no script; the reason is the comment (no integrated image / CARLA / GPU / VM for that part of the chain).
+- {test: SYS-T-01, uc_row: "13:SYS-06", sys: [SYS-06, SYS-07, SYS-08, SYS-09, SYS-10, SYS-11], script: T-S1-30.sh, needs_runtime: false}
+- {test: SYS-T-02, uc_row: "13:SYS-06", sys: [SYS-06, SYS-07, SYS-08, SYS-09, SYS-10, SYS-11], script: T-S1-50.sh, needs_runtime: false}
+- {test: SYS-T-03, uc_row: "13:SYS-12", sys: [SYS-12], script: T-S2.sh, needs_runtime: false}
+- {test: SYS-T-04, uc_row: "13:SYS-13", sys: [SYS-13, SYS-14], script: T-S3.sh, needs_runtime: false}
+- {test: SYS-T-05, uc_row: "13:SYS-19", sys: [SYS-19, SYS-22, SYS-23], script: T-S5.sh, needs_runtime: false}
+- {test: SYS-T-06, uc_row: "13:SYS-72", sys: [SYS-72, SYS-73], script: T-S5b.sh, needs_runtime: false}
+- {test: SYS-T-07, uc_row: "13:SYS-18", sys: [SYS-18, SYS-22, SYS-23], script: T-S7r.sh, needs_runtime: false}
+# --- xcom-gateway + Zenoh router + SOME/IP (S7 injection, routes, router): no integrated bridge image
+- {test: SYS-T-08, uc_row: "13:SYS-01", sys: [SYS-01], script: null, needs_runtime: true}
+- {test: SYS-T-09, uc_row: "13:SYS-02", sys: [SYS-02], script: null, needs_runtime: true}
+- {test: SYS-T-10, uc_row: "13:SYS-03", sys: [SYS-03], script: null, needs_runtime: true}
+- {test: SYS-T-11, uc_row: "13:SYS-20", sys: [SYS-20], script: null, needs_runtime: true}
+- {test: SYS-T-12, uc_row: "13:SYS-21", sys: [SYS-21], script: null, needs_runtime: true}
+- {test: SYS-T-13, uc_row: "13:SYS-51", sys: [SYS-51], script: null, needs_runtime: true}
+- {test: SYS-T-14, uc_row: "13:SYS-52", sys: [SYS-52], script: null, needs_runtime: true}
+- {test: SYS-T-15, uc_row: "13:SYS-54", sys: [SYS-54], script: null, needs_runtime: true}
+- {test: SYS-T-16, uc_row: "13:SYS-55", sys: [SYS-55], script: null, needs_runtime: true}
+- {test: SYS-T-17, uc_row: "13:SYS-56", sys: [SYS-56], script: null, needs_runtime: true}
+- {test: SYS-T-18, uc_row: "13:SYS-57", sys: [SYS-57], script: null, needs_runtime: true}
+- {test: SYS-T-19, uc_row: "13:SYS-58", sys: [SYS-58], script: null, needs_runtime: true}
+- {test: SYS-T-20, uc_row: "13:SYS-59", sys: [SYS-59], script: null, needs_runtime: true}
+- {test: SYS-T-21, uc_row: "13:SYS-60", sys: [SYS-60], script: null, needs_runtime: true}
+- {test: SYS-T-22, uc_row: "13:SYS-61", sys: [SYS-61], script: null, needs_runtime: true}
+- {test: SYS-T-23, uc_row: "13:SYS-62", sys: [SYS-62], script: null, needs_runtime: true}
+- {test: SYS-T-24, uc_row: "13:SYS-63", sys: [SYS-63], script: null, needs_runtime: true}
+- {test: SYS-T-25, uc_row: "13:SYS-64", sys: [SYS-64], script: null, needs_runtime: true}
+- {test: SYS-T-26, uc_row: "13:SYS-68", sys: [SYS-68], script: null, needs_runtime: true}
+- {test: SYS-T-27, uc_row: "13:SYS-69", sys: [SYS-69], script: null, needs_runtime: true}
+- {test: SYS-T-28, uc_row: "13:SYS-75", sys: [SYS-75], script: null, needs_runtime: true}
+- {test: SYS-T-29, uc_row: "13:SYS-76", sys: [SYS-76], script: null, needs_runtime: true}
+- {test: SYS-T-30, uc_row: "13:SYS-77", sys: [SYS-77], script: null, needs_runtime: true}
+- {test: SYS-T-31, uc_row: "13:SYS-78", sys: [SYS-78], script: null, needs_runtime: true}
+- {test: SYS-T-32, uc_row: "13:SYS-79", sys: [SYS-79], script: null, needs_runtime: true}
+- {test: SYS-T-33, uc_row: "13:SYS-84", sys: [SYS-84], script: null, needs_runtime: true}
+- {test: SYS-T-34, uc_row: "13:SYS-85", sys: [SYS-85], script: null, needs_runtime: true}
+- {test: SYS-T-35, uc_row: "13:SYS-95", sys: [SYS-95], script: null, needs_runtime: true}
+# --- CARLA 0.9.15 + GPU + carla bridge (keys E/I/W/S/Q, brake and throttle applied in CARLA)
+- {test: SYS-T-36, uc_row: "13:SYS-04", sys: [SYS-04], script: null, needs_runtime: true}
+- {test: SYS-T-37, uc_row: "13:SYS-05", sys: [SYS-05], script: null, needs_runtime: true}
+- {test: SYS-T-38, uc_row: "13:SYS-15", sys: [SYS-15], script: null, needs_runtime: true}
+- {test: SYS-T-39, uc_row: "13:SYS-27", sys: [SYS-27], script: null, needs_runtime: true}
+- {test: SYS-T-40, uc_row: "13:SYS-37", sys: [SYS-37], script: null, needs_runtime: true}
+- {test: SYS-T-41, uc_row: "13:SYS-38", sys: [SYS-38], script: null, needs_runtime: true}
+- {test: SYS-T-42, uc_row: "13:SYS-39", sys: [SYS-39], script: null, needs_runtime: true}
+- {test: SYS-T-43, uc_row: "13:SYS-40", sys: [SYS-40], script: null, needs_runtime: true}
+- {test: SYS-T-44, uc_row: "13:SYS-41", sys: [SYS-41], script: null, needs_runtime: true}
+- {test: SYS-T-45, uc_row: "13:SYS-42", sys: [SYS-42], script: null, needs_runtime: true}
+- {test: SYS-T-46, uc_row: "13:SYS-43", sys: [SYS-43], script: null, needs_runtime: true}
+- {test: SYS-T-47, uc_row: "13:SYS-44", sys: [SYS-44], script: null, needs_runtime: true}
+- {test: SYS-T-48, uc_row: "13:SYS-45", sys: [SYS-45], script: null, needs_runtime: true}
+- {test: SYS-T-49, uc_row: "13:SYS-46", sys: [SYS-46], script: null, needs_runtime: true}
+- {test: SYS-T-50, uc_row: "13:SYS-81", sys: [SYS-81], script: null, needs_runtime: true}
+- {test: SYS-T-51, uc_row: "13:SYS-86", sys: [SYS-86], script: null, needs_runtime: true}
+- {test: SYS-T-52, uc_row: "13:SYS-87", sys: [SYS-87], script: null, needs_runtime: true}
+- {test: SYS-T-53, uc_row: "13:SYS-88", sys: [SYS-88], script: null, needs_runtime: true}
+- {test: SYS-T-54, uc_row: "13:SYS-93", sys: [SYS-93], script: null, needs_runtime: true}
+- {test: SYS-T-55, uc_row: "13:SYS-94", sys: [SYS-94], script: null, needs_runtime: true}
+- {test: SYS-T-56, uc_row: "13:SYS-98", sys: [SYS-98], script: null, needs_runtime: true}
+# --- vcu (vcu_zenoh) container: no integrated image
+- {test: SYS-T-57, uc_row: "13:SYS-24", sys: [SYS-24], script: null, needs_runtime: true}
+- {test: SYS-T-58, uc_row: "13:SYS-25", sys: [SYS-25], script: null, needs_runtime: true}
+- {test: SYS-T-59, uc_row: "13:SYS-26", sys: [SYS-26], script: null, needs_runtime: true}
+- {test: SYS-T-60, uc_row: "13:SYS-28", sys: [SYS-28], script: null, needs_runtime: true}
+- {test: SYS-T-61, uc_row: "13:SYS-29", sys: [SYS-29], script: null, needs_runtime: true}
+- {test: SYS-T-62, uc_row: "13:SYS-65", sys: [SYS-65], script: null, needs_runtime: true}
+- {test: SYS-T-63, uc_row: "13:SYS-66", sys: [SYS-66], script: null, needs_runtime: true}
+- {test: SYS-T-64, uc_row: "13:SYS-67", sys: [SYS-67], script: null, needs_runtime: true}
+- {test: SYS-T-65, uc_row: "13:SYS-80", sys: [SYS-80], script: null, needs_runtime: true}
+# --- cluster (AAOS VM, display, chime) and OTA
+- {test: SYS-T-66, uc_row: "13:SYS-30", sys: [SYS-30], script: null, needs_runtime: true}
+- {test: SYS-T-67, uc_row: "13:SYS-31", sys: [SYS-31], script: null, needs_runtime: true}
+- {test: SYS-T-68, uc_row: "13:SYS-32", sys: [SYS-32], script: null, needs_runtime: true}
+- {test: SYS-T-69, uc_row: "13:SYS-33", sys: [SYS-33], script: null, needs_runtime: true}
+- {test: SYS-T-70, uc_row: "13:SYS-34", sys: [SYS-34], script: null, needs_runtime: true}
+- {test: SYS-T-71, uc_row: "13:SYS-35", sys: [SYS-35], script: null, needs_runtime: true}
+- {test: SYS-T-72, uc_row: "13:SYS-36", sys: [SYS-36], script: null, needs_runtime: true}
+- {test: SYS-T-73, uc_row: "13:SYS-71", sys: [SYS-71], script: null, needs_runtime: true}
+- {test: SYS-T-74, uc_row: "13:SYS-74", sys: [SYS-74], script: null, needs_runtime: true}
+- {test: SYS-T-75, uc_row: "13:SYS-89", sys: [SYS-89], script: null, needs_runtime: true}
+# --- opensovd-gateway: no integrated image
+- {test: SYS-T-76, uc_row: "13:SYS-47", sys: [SYS-47], script: null, needs_runtime: true}
+- {test: SYS-T-77, uc_row: "13:SYS-48", sys: [SYS-48], script: null, needs_runtime: true}
+- {test: SYS-T-78, uc_row: "13:SYS-49", sys: [SYS-49], script: null, needs_runtime: true}
+- {test: SYS-T-79, uc_row: "13:SYS-50", sys: [SYS-50], script: null, needs_runtime: true}
+- {test: SYS-T-80, uc_row: "13:SYS-82", sys: [SYS-82], script: null, needs_runtime: true}
+- {test: SYS-T-81, uc_row: "13:SYS-83", sys: [SYS-83], script: null, needs_runtime: true}
+- {test: SYS-T-82, uc_row: "13:SYS-90", sys: [SYS-90], script: null, needs_runtime: true}
+- {test: SYS-T-83, uc_row: "13:SYS-91", sys: [SYS-91], script: null, needs_runtime: true}
+- {test: SYS-T-84, uc_row: "13:SYS-96", sys: [SYS-96], script: null, needs_runtime: true}
+- {test: SYS-T-85, uc_row: "13:SYS-97", sys: [SYS-97], script: null, needs_runtime: true}
+- {test: SYS-T-86, uc_row: "13:SYS-99", sys: [SYS-99], script: null, needs_runtime: true}
+# --- deployed S-CORE container (SCORE-COM mw::com, SCORE-LCM supervision)
+- {test: SYS-T-87, uc_row: "13:SYS-16", sys: [SYS-16], script: null, needs_runtime: true}
+- {test: SYS-T-88, uc_row: "13:SYS-17", sys: [SYS-17], script: null, needs_runtime: true}
+- {test: SYS-T-89, uc_row: "13:SYS-53", sys: [SYS-53], script: null, needs_runtime: true}
+- {test: SYS-T-90, uc_row: "13:SYS-70", sys: [SYS-70], script: null, needs_runtime: true}
+- {test: SYS-T-91, uc_row: "13:SYS-92", sys: [SYS-92], script: null, needs_runtime: true}

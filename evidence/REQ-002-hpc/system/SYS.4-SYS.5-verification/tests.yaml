@@ -1,0 +1,79 @@
+# UC-002 §13 system tests (B13). One entry per row. Read-only on the PO's X-Verse (v0.19.8).
+- test: SYS-T-01
+  uc_row: "13.1"
+  sys: [SYS-01, SYS-05, SYS-06]
+  live: true
+  script: T-13.1.sh
+  # Read-only: runner container, qvm-check (Hypervisor host), PVM processes (pidin via exec), health = healthy,
+  # SYS-06 extension point on the release + the demonstration evidence of T-13.1-ext.sh (PR-010: the release has
+  # no sample app; the demo boots the released bundle + a sample app in its own isolated twin, run by hand/SIA).
+  demo: T-13.1-ext.sh
+  evidence: ../evidence/SYS-06-demo-20261115
+  # The "stop someipd -> unhealthy <= 8 s" and the 10-min watch stop a PVM process: not allowed on the PO's stack.
+  # They are judged by B11 test ITC04_SWR25_healthcheck_timing_and_loss_detection (tests/live/run_boot_smoke.sh)
+  # and by SYS-T-10 (PVM stop ends the run on hpc readiness).
+- test: SYS-T-02
+  uc_row: "13.2"
+  sys: [SYS-02, SYS-03, SYS-04, SYS-17]
+  needs_runtime: true
+  # SIA bench row (P-006, 2026-11-15): T-13.2.sh replays the golden score-adas trace (SYS-T-09) open-loop into the
+  # released hpc + the card's bridge on the isolated bench xvt-hpc-sia, and into the untouched installed score-adas
+  # (baseline), 10 runs each; verdict = sia.py delta (baseline-delta rule). Needs HPC_PO_GO (the score-adas copy).
+  script: T-13.2.sh
+  bench: sia
+  evidence: ../evidence/SYS-T-02-20261115
+- test: SYS-T-03
+  uc_row: "13.3"
+  sys: [SYS-07]
+  live: true
+  script: T-13.3.sh
+  # Read-only git scan of the delivery clones (no QNX binary/image/licence tracked, no reference-folder path).
+- test: SYS-T-04
+  uc_row: "13.4"
+  sys: [SYS-08]
+  needs_runtime: true
+  # Bench row (2026-11-15): T-13.4.sh clones vecu/hpc at the H2 baseline, follows only its setup guide in an isolated
+  # twin (lib/twin.sh), runs SYS-T-01 on it and compares the image with the release. Needs QNX_SDP/QNX_LICENSE and
+  # HPC_RELEASE (machine paths); not run by B13 until the SIA bench wires bench rows (P-006).
+  script: T-13.4.sh
+  bench: twin
+  evidence: ../evidence/SYS-T-04-20261115-v1.1
+- test: SYS-T-05
+  uc_row: "13.5"
+  sys: [SYS-09, SYS-10]
+  xdl: true
+  script: T-13.5.sh
+- test: SYS-T-06
+  uc_row: "13.6"
+  sys: [SYS-12, SYS-21, SYS-22]
+  needs_runtime: true
+  # 2026-11-15 (PO: "stop the studio and proceed"): T-13.6.sh, Studio's production code with real collaborators while
+  # Studio is stopped, stand-in conflict containers, a no-CC-app image under an own tag. PR-014 (SD listener).
+  script: T-13.6.sh
+  bench: card-env
+  evidence: ../evidence/SYS-T-06-20261115-v1.1
+- test: SYS-T-07
+  uc_row: "13.7"
+  sys: [SYS-02, SYS-03, SYS-04, SYS-11, SYS-14, SYS-16, SYS-17, SYS-18, SYS-19, SYS-20]
+  studio: true
+  script: T-13.7.sh
+- test: SYS-T-08
+  uc_row: "13.8"
+  sys: [SYS-13]
+  needs_runtime: true
+  # 2026-11-15: T-13.8.sh runs Studio's code in-process on a copy of the PO's data (no bootstrap.json) and an empty
+  # folder: export, re-import, xdl validate, evidence. Env SYS_T07_RUN (the SYS-T-07 Studio run id). PR-013.
+  script: T-13.8.sh
+  bench: studio-copy
+  evidence: ../evidence/SYS-T-08-20261115-v1.1-run2
+- test: SYS-T-09
+  uc_row: "13.9"
+  sys: [SYS-09, SYS-14, SYS-16, SYS-19, SYS-20]
+  studio: true
+  script: T-13.9.sh
+- test: SYS-T-10
+  uc_row: "13.10"
+  sys: [SYS-22]
+  needs_runtime: true
+  # Stopping the hpc PVM at ~40 km/h is not a key step of the Studio drive and kills a process of the runner.
+  # Judged by the PO at B14/VAL.1 with `docker exec hpc-qnx-runner /runner/pvm-exec slay qemu` during a run.

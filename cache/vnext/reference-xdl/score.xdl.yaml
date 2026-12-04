@@ -1,0 +1,62 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Component
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: score
+  version: 1.1.0
+  description: Cruise controller
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  capabilities:
+  - autoverse-score
+  interfaces:
+  - id: cruise-input
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: cruise-output
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: controller-clock-milliseconds
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: ms
+    compatibility: exact
+  - id: controller-cruise-engagement
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: controller-speed-increment
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: controller-target-output
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: controller-radar-distance
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: m
+    compatibility: exact
+  - id: controller-obstacle-level
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-integer:v1
+    unitSemantics: scalar
+    compatibility: exact
+  endpoints: []
+  parameters: []

@@ -1,0 +1,18 @@
+stack: S-CORE (someipd, gatewayd, cruise_control) on QNX 8.0 PVM in QEMU/KVM, runner container hpc-qnx-runner
+role: high-performance computer; replaces the Linux S-CORE card for the ADAS cruise control, own SOME/IP bridge
+teams:
+  platform:
+  - SCORE-COM
+  - XV-HPC
+  app:
+  - sw-app-adas
+references:
+- knowledge/platforms/qnx-score/README.md
+- knowledge/platforms/qnx-score/traps.md
+gotchas: Studio cards autoverse-hpc / autoverse-platform; own bridge container hpc-someip-bridge (bridge-e2e has no routingmanagerd);
+  apply_delta_once is a build option (guide 10 L-28)
+status: active
+replaced_by: null
+containers:
+- hpc-qnx-runner
+- hpc-someip-bridge

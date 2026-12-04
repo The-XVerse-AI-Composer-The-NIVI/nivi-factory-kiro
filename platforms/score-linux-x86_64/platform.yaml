@@ -1,0 +1,36 @@
+id: score-linux-x86_64
+title: Eclipse S-CORE on Linux x86_64 (Docker ECU in X-Verse)
+stack: S-CORE
+os: Linux (Docker, devcontainer image)
+ecus: [score-adas]
+components:          # repo + path globs (repo-relative, like packages.yaml owned_paths); owned by the platform teams
+  - name: runtime-image
+    team: SCORE-LCM
+    repo: vecu/s-core
+    paths: [cc_s-core/deployment/xverse/docker_setup/**]
+  - name: mw-com-config
+    team: SCORE-COM
+    repo: vecu/s-core
+    paths: ["cc_s-core/**/mw_com_config.json"]
+  - name: gatewayd-someipd
+    team: SCORE-COM
+    repo: vecu/s-core
+    paths: [cc_s-core/tests/integration/gatewayd/**, cc_s-core/tests/integration/someipd/**,
+            cc_s-core/tests/integration/gateway_mw_someip_config.json, cc_s-core/tests/integration/BUILD.bazel]
+  - name: toolchain
+    team: SCORE-BASE
+    repo: vecu/s-core
+    paths: [cc_s-core/score.bazelrc/**, cc_s-core/.bazelrc, cc_s-core/MODULE.bazel]
+image:
+  name: xverse-platform/score-linux-x86_64     # one new tag per version; an existing tag is never overwritten
+certification:       # placeholders: {scripts} {ref} {out} {version} {req} {ws} {platform}
+  # v0.19.3 PO rule: certification runs on the EXISTING X-Verse vECUs (the candidate deployed with undo, PO's OK), never
+  # on an isolated vECU unless the PO asks for one
+  suite:
+    - name: ecu-bench-live
+      cmd: "{scripts}/phaseb.py ecu-bench {req} --into {out}"
+  consumer:          # every feature already on the platform, against the candidate
+    - name: ecu-bench-live
+      cmd: "{scripts}/phaseb.py ecu-bench {req} --into {out}"
+    - name: golden-trace-replay
+      cmd: "{scripts}/traces.py replay {req}"

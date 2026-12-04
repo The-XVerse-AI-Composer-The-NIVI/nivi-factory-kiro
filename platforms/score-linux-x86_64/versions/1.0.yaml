@@ -1,0 +1,12 @@
+version: '1.0'
+status: baseline
+created: '2026-11-10T13:30:00+01:00'
+note: the S-CORE ECU as deployed in X-Verse before the factory's platform registry (in use, no factory certification)
+refs:
+  vecu/s-core: 1afee376b2df8c950f465b0d1efbbca061b2030c
+image_tag: docker_setup-adas_score:latest
+image_id: sha256:55b34fcfdfbbda6dce3d6f1f68c7f45ef0b7a9c17347ad87bd839c90ed882bad
+consumers:
+- req: REQ-001
+  feature: aeb
+  since: '2026-11-10T13:18:02+00:00'

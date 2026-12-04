@@ -1,0 +1,45 @@
+id: score-qnx-x86_64-qemu
+title: Eclipse S-CORE on QNX SDP 8.0 x86_64 in QEMU/KVM (the S-CORE QNX twin; plain and --hyp)
+stack: S-CORE
+os: QNX SDP 8.0 (machine path config `machine.qnx_sdp`; own QNX licence); QNX Hypervisor variant --hyp (PVM + Linux GVM)
+ecus: [radar-fusion-score-qnx]
+source: ~/xverse-factory/knowledge/guides/08-howto-qnx-qemu-hypervisor-score.md §5 (the plan), vecu/adaptive_autosar_ecus score/ + qnx/
+components:
+  - name: qemu-image           # runner, image and network parts from qnx/
+    team: XV-HPC
+    repo: vecu/adaptive_autosar_ecus
+    paths: [qnx/image/**, qnx/ctl.sh]
+  - name: mw-com-config
+    team: SCORE-COM
+    repo: vecu/adaptive_autosar_ecus
+    paths: ["score/app/config/mw_com_config.json", "score/**/etc/mw_com_config.json"]
+  - name: gatewayd-someipd     # S-CORE middleware on QNX: someipd (vsomeip 3.6.1) ⇄ gatewayd ⇄ mw::com/LoLa
+    team: SCORE-COM
+    repo: vecu/adaptive_autosar_ecus
+    paths: [score/platform/**, score/third_party/someipd-eventgroup-subscribe.patch]
+  - name: toolchain            # x86_64-qnx Bazel config (local SDP, no download)
+    team: SCORE-BASE
+    repo: vecu/adaptive_autosar_ecus
+    paths: [score/.bazelrc, score/tools/**]
+image:
+  name: xverse-platform/score-qnx-x86_64-qemu   # QNX images never go into git (educational licence)
+build:               # guide 08 §5: run as a NIVI factory request (worktree, nivi/* branch); see BUILD-REQUEST.md
+  - "toolchain: x86_64 QNX config in score/.bazelrc (model: score-qnx-x86_64 + the qnx-aarch64 config)"
+  - "build: ctl.sh build --twin (app + //platform:all + serializer for x86_64-qnx)"
+  - "image: stage /data/score into the image of qnx/image/build-image.sh; same /data/ecu-start.sh as the Pi"
+  - "run: the runner container + IP of qnx/ (172.31.42.12); never together with the CAPI twin or the Pi (one 0x0BB9 offer)"
+  - "hypervisor: --hyp, qnx/ PVM/GVM pieces + the S-CORE VM-link gatewayd/someipd pair"
+  - "launcher: run_autoverse.py --radar-ecu score-twin[-hyp]"
+constraints:
+  - educational QNX licence: learning use only, no QNX binaries or images in git
+  - disk: 20–30 GB free for the S-CORE Bazel cache and the QNX images
+  - the Pi (172.31.42.22) and the twin must not both offer 0x0BB9
+certification:
+  suite:
+    - name: unit-tests-on-target
+      cmd: "cd ~/xverse-tryout/{req}/vecu/adaptive_autosar_ecus/qnx && ./tests/run_qnx_tests.sh"
+    - name: standalone-e2e
+      cmd: "cd ~/xverse-tryout/{req}/vecu/adaptive_autosar_ecus/test-harness && ./run_standalone.sh --ecu score-twin"
+  consumer:
+    - name: golden-trace-replay
+      cmd: "{scripts}/traces.py replay {req}"

@@ -1,0 +1,52 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Component
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: android
+  version: 1.1.0
+  description: Digital cluster
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  capabilities:
+  - autoverse-android
+  interfaces:
+  - id: vehicle-speed
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vcu-cruise-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: cruise-target
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vcu-reverse-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vcu-brake-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: obstacle-level
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-integer:v1
+    unitSemantics: scalar
+    compatibility: exact
+  endpoints: []
+  parameters: []

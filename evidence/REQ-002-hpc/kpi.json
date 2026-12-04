@@ -1,0 +1,456 @@
+{
+ "req": "REQ-002",
+ "feature": "hpc",
+ "title": "HPC ECU: QNX 8.0 Hypervisor twin with S-CORE and cruise control (vNext Studio)",
+ "state": "baselined",
+ "lead_time_h": {
+  "request_to_H1": 1.4,
+  "H1_to_H2": 114.9,
+  "request_to_H2": 116.3
+ },
+ "phase_b_steps": [
+  {
+   "step": "B0-prep",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 0.0,
+   "found": 0,
+   "passed": 1
+  },
+  {
+   "step": "B2-architecture",
+   "sessions": 12,
+   "context": 9684657,
+   "output": 190797,
+   "usd": 10.7205526,
+   "llm_s": 1725.9829999999997,
+   "wall_s": 1744.0,
+   "found": 1,
+   "passed": 6
+  },
+  {
+   "step": "B1-baseline",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 13163.0,
+   "found": 0,
+   "passed": 0
+  },
+  {
+   "step": "B5-crews",
+   "sessions": 192,
+   "context": 70811391,
+   "output": 1180822,
+   "usd": 61.28236357999998,
+   "llm_s": 48111.193,
+   "wall_s": 121858.0,
+   "found": 88,
+   "passed": 181
+  },
+  {
+   "step": "B11-integration",
+   "sessions": 1,
+   "context": 152142,
+   "output": 5300,
+   "usd": 0.01063326,
+   "llm_s": 34.111,
+   "wall_s": 3483.0,
+   "found": 4,
+   "passed": 126
+  },
+  {
+   "step": "B13-system",
+   "sessions": 8,
+   "context": 1384709,
+   "output": 46361,
+   "usd": 1.0409964699999998,
+   "llm_s": 307.55,
+   "wall_s": 952.0,
+   "found": 11,
+   "passed": 12
+  },
+  {
+   "step": "B14-runtime",
+   "sessions": 2,
+   "context": 652496,
+   "output": 8361,
+   "usd": 0.385092,
+   "llm_s": 81.416,
+   "wall_s": 749.0,
+   "found": 24,
+   "passed": 37
+  },
+  {
+   "step": "B15-docs",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 49.0,
+   "found": 0,
+   "passed": 0
+  },
+  {
+   "step": "B16-harvest",
+   "sessions": 4,
+   "context": 932435,
+   "output": 18591,
+   "usd": 0.7988607,
+   "llm_s": 168.597,
+   "wall_s": 191.0,
+   "found": 0,
+   "passed": 0
+  },
+  {
+   "step": "B17-audit",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 10.0,
+   "found": 0,
+   "passed": 0
+  },
+  {
+   "step": "B18-guard",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 1442.0,
+   "found": 4,
+   "passed": 4
+  },
+  {
+   "step": "H2",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 74.0,
+   "found": 3,
+   "passed": 3
+  }
+ ],
+ "effort": {
+  "llm_visits": 224,
+  "visit_budget": 240,
+  "sessions_b": 219,
+  "context_tokens_m": 83.4,
+  "output_tokens_k": 1448,
+  "usd_b": 74.24,
+  "llm_hours_b": 14.0,
+  "team_questions": 4
+ },
+ "quality": {
+  "code-review": {
+   "tasks": 30,
+   "first_time_right_pct": 47,
+   "max_attempt": 6
+  },
+  "failure-routing": {
+   "tasks": 7,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "fast-lane": {
+   "tasks": 2,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "feature-interaction": {
+   "tasks": 1,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "implementation": {
+   "tasks": 46,
+   "first_time_right_pct": 76,
+   "max_attempt": 4
+  },
+  "interview": {
+   "tasks": 1,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "lint": {
+   "tasks": 1,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "readiness": {
+   "tasks": 19,
+   "first_time_right_pct": 68,
+   "max_attempt": 6
+  },
+  "sw-architecture": {
+   "tasks": 9,
+   "first_time_right_pct": 67,
+   "max_attempt": 3
+  },
+  "sys-architecture": {
+   "tasks": 5,
+   "first_time_right_pct": 80,
+   "max_attempt": 2
+  },
+  "team-advice": {
+   "tasks": 18,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "test-writing": {
+   "tasks": 46,
+   "first_time_right_pct": 78,
+   "max_attempt": 3
+  },
+  "triage": {
+   "tasks": 1,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "uc-review": {
+   "tasks": 7,
+   "first_time_right_pct": 29,
+   "max_attempt": 5
+  },
+  "uc-section": {
+   "tasks": 6,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  }
+ },
+ "packages": {
+  "hpc/sw-app-adas": {
+   "tier": "sonnet",
+   "attempt": 1
+  },
+  "hpc/XV-HPC": {
+   "tier": "opus",
+   "attempt": 0
+  },
+  "hpc/SCORE-COM": {
+   "tier": "opus",
+   "attempt": 0
+  },
+  "xverse-studio/XV-STUDIO": {
+   "tier": "sonnet",
+   "attempt": 1
+  },
+  "carla-sim/sw-app-vehicle-motion": {
+   "tier": "sonnet",
+   "attempt": 1
+  }
+ },
+ "size": {
+  "SYS": 21,
+  "SWR": 55,
+  "packages": 5
+ },
+ "defects": [
+  {
+   "id": "PR-001",
+   "stage": "integration",
+   "found": null,
+   "title": "PR-001 \u2014 the HPC QNX twin does not start S-CORE (first real QNX build + boot, 2026-11-13)",
+   "by": "B11: first real QNX build + boot, opened by the PO"
+  },
+  {
+   "id": "PR-002",
+   "stage": "live",
+   "found": null,
+   "title": "PR-002 \u2014 Studio HPC card cannot start the QNX twin (contract mismatch XV-STUDIO \u21c4 XV-HPC)",
+   "by": "B14 attended run"
+  },
+  {
+   "id": "PR-003",
+   "stage": "live",
+   "found": null,
+   "title": "PR-003 \u2014 Studio rejects its own \"Autoverse with HPC\" card: target class virtual-machine not declared",
+   "by": "B14 attended run"
+  },
+  {
+   "id": "PR-004",
+   "stage": "live",
+   "found": null,
+   "title": "PR-004 \u2014 HPC card run fails at score-start: enrolment looked up via an unset env var",
+   "by": "B14 attended run"
+  },
+  {
+   "id": "PR-005",
+   "stage": "live",
+   "found": null,
+   "title": "PR-005 \u2014 HPC runner refuses to start: the real bridge-e2e counts as a \"conflicting container\"",
+   "by": "B14 attended run"
+  },
+  {
+   "id": "PR-006",
+   "stage": "live",
+   "found": null,
+   "title": "PR-006 \u2014 Studio stays fenced forever after a run refused before its claim; receipts go stale on every deploy",
+   "by": "B14 attended run"
+  },
+  {
+   "id": "PR-007",
+   "stage": "live",
+   "found": null,
+   "title": "PR-007 \u2014 Cruise control does not engage on the HPC card: the SOME/IP bridge has no routing host",
+   "by": "B14 attended run"
+  },
+  {
+   "id": "PR-008",
+   "stage": "live",
+   "found": null,
+   "title": "PR-008 \u2014 HPC card live runs 2026-11-14: four real-environment defects (enrolment, bridge config, SD route, major)",
+   "by": "B14 attended runs"
+  },
+  {
+   "id": "PR-009",
+   "stage": "live",
+   "found": "2026-11-14T23:40:00+00:00",
+   "title": "PR-009 \u2014 hpc applies one speed-delta event several times (SYS-03, OP-31): bundle built without `apply_delta_once`",
+   "by": "B14 live run"
+  },
+  {
+   "id": "PR-010",
+   "stage": "ops",
+   "found": "2026-11-15T02:10:00+00:00",
+   "title": "PR-010 \u2014 B14 said \"pass\" with live system rows FAILED; 4 \u00a713 tests never judged; board showed stale states",
+   "by": "board audit"
+  },
+  {
+   "id": "PR-011",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-011 \u2014 SYS-08: the hpc setup guide does not take a fresh user to a passing SYS-T-01 / SYS-T-07",
+   "by": "SIA system row SYS-T-04"
+  },
+  {
+   "id": "PR-012",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-012 \u2014 SYS-17: the hpc card runs the bridge image `:latest`, not the pinned `:studio-6000fa7`",
+   "by": "SIA bench, SYS-T-02"
+  },
+  {
+   "id": "PR-013",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-013 \u2014 SYS-13 / SWR-40: the project export of the card carries \"no run attached\", not the SYS-T-07 evidence",
+   "by": "SIA system row SYS-T-08"
+  },
+  {
+   "id": "PR-014",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-014 \u2014 SYS-21: the start check never sees a foreign 0x0BB8 offer (the SD listener joins the group on the wrong interface)",
+   "by": "SIA system row SYS-T-06"
+  },
+  {
+   "id": "PR-015",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-015 \u2014 SYS-21: the SD parser reads the OfferService entries at the wrong offset (0x0BB8 offers never recognised)",
+   "by": "SIA system row SYS-T-06, re-run on the v1.1 release candidate"
+  },
+  {
+   "id": "PR-016",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-016 \u2014 HPC-ITC-01 (SWR-21) checks the PVM processes before the runner is healthy (test race, XV-HPC)",
+   "by": "SWE.5 ITCs run by the conductor before H2 v1.1, PO go 2026-11-15 \"Run them first\""
+  },
+  {
+   "id": "PR-017",
+   "stage": "post-H2",
+   "found": "2026-11-15T00:00:00+00:00",
+   "title": "PR-017 \u2014 SWR-19: when gatewayd terminates, someipd keeps offering 0x0BB8 (the SD offer is not withdrawn)",
+   "by": "SWE.5 ITCs run by the conductor before H2 v1.1, PO go 2026-11-15 \"Run them first\""
+  },
+  {
+   "id": "PR-018",
+   "stage": "post-H2",
+   "found": null,
+   "title": "PR-018 \u2014 SWR-15 / SWR-16: SOME/IP <-> cc/input / cc/output latency ~51-57 ms, limit 20 ms (and COM bench defects)",
+   "by": "SWE.5 ITCs run by the conductor before H2 v1.1, PO go 2026-11-15 \"Run them first\""
+  },
+  {
+   "id": "PR-019",
+   "stage": "system-bench",
+   "found": null,
+   "title": "PR-019 \u2014 COM PVM bench reads `pidin -f pan`: the first field is the priority, so no PID is ever found",
+   "by": "# PR-019 \u2014 COM PVM bench reads `pidin -f pan`: the first field is the priority, so no PID is ever found\n\n- Found 2026-11-16 by the conductor on the ITC bench (n"
+  },
+  {
+   "id": "PR-020",
+   "stage": "live",
+   "found": null,
+   "title": "PR-020 \u2014 SYS-T-03 (T-13.3.sh) flags any folder named qnx*/ as a QNX artifact (false positive)",
+   "by": "# PR-020 \u2014 SYS-T-03 (T-13.3.sh) flags any folder named qnx*/ as a QNX artifact (false positive)\n\n- Found 2026-11-16 at B14-system (live run on the RC with vecu/"
+  }
+ ],
+ "defects_by_stage": {
+  "integration": 1,
+  "live": 9,
+  "ops": 1,
+  "post-H2": 8,
+  "system-bench": 1
+ },
+ "escaped_H2": 8,
+ "changes": {
+  "total": 7,
+  "fast": 6
+ },
+ "system_tests": {
+  "SYS-T-01": {
+   "verdict": "PASS",
+   "where": "B14 system row"
+  },
+  "SYS-T-02": {
+   "verdict": "PASS",
+   "where": "script T-13.2.sh (sia)"
+  },
+  "SYS-T-03": {
+   "verdict": "PASS",
+   "where": "B14 system row"
+  },
+  "SYS-T-04": {
+   "verdict": "PASS",
+   "where": "script T-13.4.sh (twin)"
+  },
+  "SYS-T-05": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-06": {
+   "verdict": "PASS",
+   "where": "script T-13.6.sh (card-env)"
+  },
+  "SYS-T-07": {
+   "verdict": "PASS",
+   "where": "B14 live"
+  },
+  "SYS-T-08": {
+   "verdict": "PASS",
+   "where": "script T-13.8.sh (studio-copy)"
+  },
+  "SYS-T-09": {
+   "verdict": "PASS",
+   "where": "B14 live"
+  },
+  "SYS-T-10": {
+   "verdict": "PASS",
+   "where": "B14 live"
+  }
+ },
+ "system_pass": "10 of 10"
+}

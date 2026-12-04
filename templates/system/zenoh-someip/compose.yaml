@@ -1,0 +1,50 @@
+# NIVI system test bench TEMPLATE (zenoh <-> SOME/IP via the xcom-gateway). Replace __FEATURE__.
+# Project xvt-__FEATURE__. One internal network, no host ports, no host network,
+# no volumes: captures are taken with `docker compose cp` by the T-*.sh scripts.
+# Images: only the integrated try-out image + the public X-Verse Zenoh router
+# (eclipse/zenoh:1.3.4, same image run_autoverse.py starts; KB: autoverse-code
+# run_autoverse.py:212).
+name: xvt-__FEATURE__
+
+networks:
+  sut:
+    internal: true
+
+services:
+  zenoh-router:
+    image: eclipse/zenoh:1.3.4
+    init: true
+    # Router listens on tcp/[::]:7447 (default). REST plugin on :8000 is the
+    # test stimulus input (HTTP PUT <key>, body = payload). Reachable only
+    # inside the internal network.
+    command: ["--rest-http-port", "8000"]
+    networks: [sut]
+
+  dut:
+    # Device under test: the xcom-gateway (zenoh-someip-bridge `gateway`) plus
+    # the repo's SOME/IP subscriber tools/someip_test_service, in one container
+    # on loopback, exactly as tests/run_integration.sh does (gateway uses
+    # config/vsomeip.gateway-local.json, routing manager = "someipd" from
+    # someip_test_service, which forces config/vsomeip.service.json).
+    image: xverse-tryout/__FEATURE__/zenoh-someip-bridge:integrated
+    init: true
+    networks: [sut]
+    depends_on: [zenoh-router]
+    working_dir: /opt/bridge/build
+    environment:
+      ZENOH_MODE: client
+      ZENOH_CONNECT: tcp/zenoh-router:7447
+      VSOMEIP_CONFIGURATION: ../config/vsomeip.gateway-local.json
+    command:
+      - bash
+      - -c
+      - |
+        set -u
+        mkdir -p /var/log/xvt
+        # Prefix each line with a wall-clock epoch timestamp (bash 5.1 EPOCHREALTIME).
+        tsl() { while IFS= read -r l; do printf '%s %s\n' "$$EPOCHREALTIME" "$$l"; done; }
+        ( ./someip_test_service ../config/mapping.json 2>&1 | tsl > /var/log/xvt/svc.log ) &
+        sleep 2
+        ( ./gateway 2>&1 | tsl > /var/log/xvt/gateway.log ) &
+        touch /var/log/xvt/started
+        wait

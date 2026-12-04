@@ -1,0 +1,560 @@
+generated_from: UC-002-hpc.md
+warning: GENERATED from the Markdown source. Do not edit.
+control:
+  UC ID: UC-002
+  Title: 'HPC ECU: QNX 8.0 Hypervisor twin with S-CORE and cruise control (vNext Studio)'
+  Version: '1.1'
+  Status: draft
+  SYS profile: thin
+  Owner: PO
+  Approvers: PO, system architect (A4)
+  Baseline: —
+  Constitution: '`.specify/memory/constitution.md` v1.10'
+ecus:
+- hpc
+- xverse-studio
+- vcu
+- xcom-gateway
+- carla-sim
+- aaos-cluster
+signals:
+- id: SIG-01
+  title: '`sim_clock_sts`'
+  section: '4'
+  line: 102
+  Producer: carla-sim
+  Consumers: hpc
+  Type / unit: Zenoh string in s (XDL `vehicle-clock-seconds`) → SOME/IP float32 in ms (XDL `controller-clock-milliseconds`)
+  Range / resolution: absolute simulation time, monotonic from 0 / 0.001 s
+  Cycle / event: cyclic, every simulation tick (50 ms)
+  Default / invalid: 0 / as score-adas
+  Timeout behaviour: unchanged from score-adas
+  ASIL / cyber: QM / –
+  Zenoh key: vehicle/status/clock_status
+  SOME/IP: service 0x1234, instance 1, eventgroup 30500, event 30500
+  CAN: —
+  Source: mapping.json` zenoh_to_someip[0] (scale 1000, s → ms); `signals_config.json` `sim_clock_sts`; `virtual_vehicle.py`
+    StatusPublisher
+- id: SIG-02
+  title: '`ego_velocity_sts`'
+  section: '4'
+  line: 118
+  Producer: carla-sim
+  Consumers: hpc`, `vcu`, `aaos-cluster
+  Type / unit: float32 / km/h (XDL `cruise-input`)
+  Range / resolution: 0 … 260 / 0.01
+  Cycle / event: cyclic, every simulation tick (50 ms)
+  Default / invalid: 0 / as score-adas
+  Timeout behaviour: unchanged from score-adas
+  ASIL / cyber: QM / –
+  Zenoh key: vehicle/status/velocity_status
+  SOME/IP: service 0x1234, instance 1, eventgroup 30501, event 30501
+  CAN: '0x1F3'
+  Source: mapping.json` zenoh_to_someip[1]; `signals_config.json` `ego_velocity_sts
+- id: SIG-03
+  title: '`ego_delta_speed_sts`'
+  section: '4'
+  line: 134
+  Producer: carla-sim
+  Consumers: hpc
+  Type / unit: float32 / km/h (XDL `controller-speed-increment`)
+  Range / resolution: -20 … 20 / 0.1 (OP-28)
+  Cycle / event: 'source: one value per Z / X press, never 0; the bridge sends the delta, then its own 0 after 100 ms (`someip_bridge.cpp:301-345`,
+    `.hpp:60`); applied once (SYS-03)'
+  Default / invalid: 0 / as score-adas
+  Timeout behaviour: 'event signal: none'
+  ASIL / cyber: QM / –
+  Zenoh key: vehicle/control/delta_speed
+  SOME/IP: service 0x1234, instance 1, eventgroup 30502, event 30502
+  CAN: —
+  Source: mapping.json` zenoh_to_someip[2]; manual control window Z / X
+- id: SIG-04
+  title: '`vcu_cc_engage_sts`'
+  section: '4'
+  line: 150
+  Producer: vcu
+  Consumers: hpc`, `aaos-cluster`, `carla-sim
+  Type / unit: boolean (Zenoh string "true"/"false") / N/A (XDL `controller-cruise-engagement`)
+  Range / resolution: 0 … 1 / 1
+  Cycle / event: on change and cyclic as today
+  Default / invalid: false / as score-adas
+  Timeout behaviour: unchanged from score-adas
+  ASIL / cyber: QM / –
+  Zenoh key: vcu/control/cc_engage_sts
+  SOME/IP: service 0x1234, instance 1, eventgroup 30503, event 30503
+  CAN: '0x1F1'
+  Source: mapping.json` zenoh_to_someip[3]; `signals_config.json` `vcu_cc_engage_sts
+- id: SIG-05
+  title: '`adas_near_obstacle_distance`'
+  section: '4'
+  line: 166
+  Producer: carla-sim
+  Consumers: hpc
+  Type / unit: float32 / m (XDL `controller-radar-distance`; routed to `hpc`, not used by its CC app, OP-20)
+  Range / resolution: 0 … 50 / 0.01
+  Cycle / event: cyclic, every simulation tick (50 ms)
+  Default / invalid: 50 / as score-adas
+  Timeout behaviour: unchanged from score-adas
+  ASIL / cyber: QM / –
+  Zenoh key: adas/radar_sensor/near_obstacle_distance
+  SOME/IP: service 0x1234, instance 1, eventgroup 30504, event 30504
+  CAN: —
+  Source: mapping.json` zenoh_to_someip[4]; `signals_config.json` `adas_near_obstacle_distance
+- id: SIG-06
+  title: '`thruttle_req`'
+  section: '4'
+  line: 182
+  Producer: hpc
+  Consumers: vcu
+  Type / unit: float32 (Zenoh string) / scalar = PID output in m/s2 as score-adas (XDL `cruise-output`, route `cruise-throttle`)
+  Range / resolution: -3 … 2 / 0.001
+  Cycle / event: every CC cycle of 50 ms while CC is engaged; none while disengaged
+  Default / invalid: 0 / as score-adas
+  Timeout behaviour: 'none in the VCU: the last value is held while engaged, until C or brake; loss of `hpc` ends the run
+    (SYS-22)'
+  ASIL / cyber: QM / –
+  Zenoh key: adas/cruise_control/thruttle_req
+  SOME/IP: 'unchanged: service 0x0BB8, instance 1, eventgroup 1, event 30601'
+  CAN: —
+  Source: mapping.json` someip_to_zenoh[1]; `cc_s-core/tests/integration/gateway_mw_someip_config.json` `adas_throttle_req
+- id: SIG-07
+  title: '`adas_cc_target_speed_sts`'
+  section: '4'
+  line: 198
+  Producer: hpc
+  Consumers: aaos-cluster`, `carla-sim
+  Type / unit: float32 / km/h (XDL `controller-target-output`, route `cruise-target`)
+  Range / resolution: 0 … 1000 / 0.1
+  Cycle / event: every CC cycle of 50 ms while CC is engaged
+  Default / invalid: unchanged from score-adas
+  Timeout behaviour: unchanged in the consumers
+  ASIL / cyber: QM / –
+  Zenoh key: adas/cruise_control/target_speed
+  SOME/IP: service 0x0BB8, instance 1, eventgroup 1, event 30600
+  CAN: —
+  Source: mapping.json` someip_to_zenoh[0]; `cc_s-core/tests/integration/gateway_mw_someip_config.json` `adas_cc_target_speed_sts
+- id: SIG-08
+  title: '`adas_near_obstacle_level`'
+  section: '4'
+  line: 214
+  Producer: hpc
+  Consumers: aaos-cluster`, `carla-sim
+  Type / unit: SOME/IP uint8 → Zenoh string "0"…"3" / scalar (XDL `controller-obstacle-level`, route `obstacle-level`)
+  Range / resolution: 0 … 3 / 1 (levels defined by the radar-fusion CR)
+  Cycle / event: 'not driven in this UC: declared in XDL `score`, not offered by `hpc`, as on score-adas (OP-20)'
+  Default / invalid: 0 / as score-adas
+  Timeout behaviour: unchanged in the consumers (they keep the default 0)
+  ASIL / cyber: QM / –
+  Zenoh key: adas/radar_fusion/near_obstacle_level
+  SOME/IP: service 0x0BB8, instance 1, eventgroup 1, event 30602
+  CAN: —
+  Source: mapping.json` someip_to_zenoh[2] (uint8 → string); `signals_config.json` `adas_near_obstacle_level
+- id: SIG-09
+  title: '`vcu_throttle_cmd`'
+  section: '4'
+  line: 230
+  Producer: vcu
+  Consumers: carla-sim
+  Type / unit: float32 / scalar
+  Range / resolution: 0 … 1 / 1.526e-05
+  Cycle / event: cyclic with the VCU loop
+  Default / invalid: 0 / unchanged
+  Timeout behaviour: unchanged
+  ASIL / cyber: QM / –
+  Zenoh key: vcu/control/throttle_cmd
+  SOME/IP: —
+  CAN: '0x1F2'
+  Source: signals_config.json` `vcu_throttle_cmd`; `config.yaml vnext.routes` `vcu-throttle`; from `thruttle_req` by the existing
+    VCU mapping
+requirements:
+- id: SYS-01
+  title: QNX 8.0 Hypervisor twin hosting S-CORE
+  section: '6.1'
+  line: 316
+  ECU: hpc
+  Function: F-01
+  Type: constraint
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-01 · guide 08 §2, §5
+  Verification: boot log shows the QNX Hypervisor host; the PVM process list shows gatewayd, someipd and the CC app · D ·
+    SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The hpc shall run as one QNX Neutrino 8.0 x86_64 virtual machine in QEMU/KVM inside one runner container on
+    the X-Verse network, booted as QNX Hypervisor host (PVM) with the S-CORE middleware (mw::com/LoLa, gatewayd, someipd)
+    and the cruise-control app running in the PVM.
+  rationale: STK-01, layering of guide 08 §2 (`--hyp` variant); a Linux GVM is optional.
+  ears: ubiquitous
+- id: SYS-02
+  title: Cruise-control interfaces unchanged
+  section: '6.1'
+  line: 331
+  ECU: hpc
+  Function: F-02
+  Type: interface
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-04 · guide 09 §4
+  Verification: outputs within §4 ranges (SYS-T-02, SYS-T-07); XDL interface list identical to `score` v1.1.0; no SIG-08 offer
+    and no `throttle_req` publication from `hpc` · T · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The hpc shall consume `sim_clock_sts`, `ego_velocity_sts`, `ego_delta_speed_sts` and `vcu_cc_engage_sts` and
+    provide `thruttle_req` and `adas_cc_target_speed_sts` with the SOME/IP IDs, units, ranges and wire types of §4, keeping
+    `adas_near_obstacle_distance` and `adas_near_obstacle_level` declared but not used and not offered, as score-adas does,
+    with the throttle request published only as `thruttle_req` (0x0BB8 / 30601), never as `throttle_req`, and `sim_clock_sts`
+    read as float32 milliseconds as delivered by `bridge-e2e`.
+  rationale: these are the 8 interfaces of the XDL `score` element as score-adas realises them; the obstacle level comes with
+    the radar-fusion CR (OP-20).
+  ears: ubiquitous
+- id: SYS-03
+  title: Cruise-control behaviour equal to score-adas
+  section: '6.1'
+  line: 346
+  ECU: hpc
+  Function: F-02
+  Type: functional
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02, OP-31
+  Verification: back-to-back to the golden score-adas outputs within 0.05 and 50 ms per sample, pulsed deltas (value, then
+    0); one unpulsed delta moves the target by exactly its value · T · SYS.4, SYS.5
+  Release: PoC
+  Status: draft
+  requirement: 'When the hpc receives the recorded score-adas input trace of the default Studio scenario, the hpc shall publish
+    `thruttle_req` and `adas_cc_target_speed_sts` equal to the score-adas outputs of that trace, with a value difference no
+    larger than 0.05 (in the §4 unit) and a time shift no larger than 50 ms per sample, except that the hpc applies each `ego_delta_speed_sts`
+    event once: the CC target changes by exactly its value (clamped as score-adas) and not again until the next event.'
+  rationale: 'same behaviour as score-adas, checked on identical inputs without CARLA; delta once per event: PO deviation
+    (OP-31).'
+  ears: event
+- id: SYS-04
+  title: Cruise-control output cycle and tracking
+  section: '6.1'
+  line: 361
+  ECU: hpc
+  Function: F-02
+  Type: timing
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-10
+  Verification: 'SYS-T-02: both outputs at 18 Hz or more while engaged, no gap above 100 ms; SYS-T-07: studio_run `cruiseTrackingKmh`
+    ≤ 5.0 km/h · T · SYS.5'
+  Release: PoC
+  Status: draft
+  requirement: While `vcu_cc_engage_sts` is true, the hpc shall publish `thruttle_req` and `adas_cc_target_speed_sts` once
+    per cruise-control cycle of 50 ms, each computed from the latest `ego_velocity_sts` received, such that the median deviation
+    of the ego speed from `adas_cc_target_speed_sts` is no larger than 5.0 km/h from 8 s after engagement.
+  rationale: the 50 ms wall-clock loop of score-adas (`kControlPeriodMs`, worst case 100 ms from a sample to its output, §7.1)
+    and the studio_run tracking criterion.
+  ears: state
+- id: SYS-05
+  title: Readiness towards the Studio provider
+  section: '6.1'
+  line: 376
+  ECU: hpc
+  Function: F-05
+  Type: diagnostic
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-01 · STK-04 · guide 09 §7 · OP-30
+  Verification: health status healthy within 120 s of the container start; unhealthy within 8 s after someipd is stopped ·
+    D · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: 'The hpc shall report its readiness as the docker health status of its runner container `hpc-qnx-runner` (interface
+    of §7.5): healthy within 120 s of the container start and only while the PVM has booted, gatewayd, someipd and the cruise-control
+    app run and the 0x0BB8 offer is seen, and unhealthy within 8 s after one of these ends.'
+  rationale: Studio treats readiness as a separate fact from a running image (guide 09 §7); replaces the fixed 12 s wait of
+    score-adas.
+  ears: ubiquitous
+- id: SYS-06
+  title: App extension point on the PVM
+  section: '6.1'
+  line: 391
+  ECU: hpc
+  Function: F-01
+  Type: constraint
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-03
+  Verification: a sample app placed at the extension point starts at boot next to the CC app, and SYS-T-02 still passes ·
+    D · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The hpc shall start at boot every app placed at its documented PVM app extension point (one app folder with
+    its start entry and its S-CORE communication configuration), without a change to the QNX image recipe or to the cruise-control
+    app.
+  rationale: AEB and radar fusion follow as CHANGE requests on `hpc`.
+  ears: ubiquitous
+- id: SYS-07
+  title: Build inputs and licence hygiene
+  section: '6.1'
+  line: 406
+  ECU: hpc
+  Function: F-01
+  Type: constraint
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-08 · PO decision (references distil-only)
+  Verification: history scan of the delivery branches finds no QNX binary, image or licence; the build log names only the
+    allowed inputs · I · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The hpc shall be built only from the factory's sources, the Studio-pinned repositories and the QNX SDP and
+    licence found at the machine paths qnx_sdp and qnx_license, with no QNX binary, image or licence file committed to git.
+  rationale: educational QNX licence; the PO's reference folders are distil-only and never a dependency of the delivery.
+  ears: ubiquitous
+- id: SYS-08
+  title: Reproducible setup guide
+  section: '6.1'
+  line: 421
+  ECU: hpc
+  Function: F-01
+  Type: constraint
+  ASIL / cyber: QM / not CS-relevant
+  Source: 'STK-09 (STK-11, STK-12: delivery items, OP-19)'
+  Verification: dry run of the setup guide from a fresh clone with an own SDP · D · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The hpc shall be delivered with a setup guide that takes a user with an own QNX SDP 8.0 from a clean checkout
+    to passing SYS-T-01 and SYS-T-07.
+  rationale: open-source community base; the catalogue entry and the harvest are factory delivery items (OP-19).
+  ears: ubiquitous
+- id: SYS-09
+  title: New example card "Autoverse with HPC"
+  section: '6.2'
+  line: 438
+  ECU: xverse-studio
+  Function: F-03
+  Type: functional
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-05
+  Verification: the card is listed by the Studio API with the AEB / radar-fusion note in its description; the "autoverse-platform"
+    blueprint and contract are byte-identical; its run still passes · I · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The xverse-studio shall offer a new example card "Autoverse with HPC" next to the existing cards, with the
+    example "autoverse-platform" left byte-identical and a card description stating that AEB and radar fusion are not provided
+    on it.
+  rationale: 'the teammate''s example stays untouched; "autoverse-platform" stays the AEB regression card (Appendix C #6).'
+  ears: ubiquitous
+- id: SYS-10
+  title: XDL realization of the score element on hpc
+  section: '6.2'
+  line: 453
+  ECU: xverse-studio
+  Function: F-03
+  Type: interface
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-04 · STK-02 · guide 09 §5
+  Verification: xdl validate` and `experiment compile` pass; the plan diff to the Linux plan shows only the score target and
+    artifact · A · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: The xverse-studio shall realize the score element of the card on a new virtual-machine Deployment target for
+    hpc, with the System, the Component and its 8 interfaces unchanged and a compiled plan that differs from the Linux plan
+    only in the score target and artifact.
+  rationale: a second realization is a new Deployment, not a new System element (guide 09 §5).
+  ears: ubiquitous
+- id: SYS-11
+  title: Card run starts hpc as the only CC provider
+  section: '6.2'
+  line: 468
+  ECU: xverse-studio
+  Function: F-05
+  Type: functional
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-04 · STK-02
+  Verification: 'run log: enrolled `hpc` runner started with its CPU / memory limits, score-adas container not started, vehicle
+    started after healthy; studio_run `cruiseStatusMaxMs` ≤ 300 ms · T · SYS.5'
+  Release: PoC
+  Status: draft
+  requirement: When a run of the card starts, the xverse-studio shall start the enrolled hpc runner container, with the CPU
+    and memory limits recorded at its one-time enrolment (OP-26), in place of the score-adas container, and start the vehicle
+    only after its health status is healthy (§7.5).
+  rationale: one CC provider per run (guide 08 one-offer rule); enrolment is a one-time step (SYS-12, ADR-06).
+  ears: event
+- id: SYS-12
+  title: Refusal when QNX is missing on the machine
+  section: '6.2'
+  line: 483
+  ECU: xverse-studio
+  Function: F-03
+  Type: diagnostic
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-08 · STK-09
+  Verification: 'enrolment with qnx_sdp pointing at a missing folder: refusal message names the path; no container started
+    · D · SYS.4'
+  Release: PoC
+  Status: draft
+  requirement: If the QNX SDP or licence is missing at the machine path qnx_sdp or qnx_license, then the xverse-studio shall
+    refuse the hpc enrolment with a message naming the missing path, without starting score-adas instead.
+  rationale: QNX comes only from the machine; no silent fallback.
+  ears: unwanted
+- id: SYS-13
+  title: Project export with evidence
+  section: '6.2'
+  line: 498
+  ECU: xverse-studio
+  Function: F-03
+  Type: functional
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-06
+  Verification: the export re-imports into a fresh Studio data folder and validates; the SYS-T-07 evidence is attached · D
+    · SYS.4
+  Release: PoC
+  Status: draft
+  requirement: When the PO exports the project of the card, the xverse-studio shall produce a project export that re-imports
+    and validates with xdl, with the SYS-T-07 run evidence attached.
+  rationale: delivery = card, project export and evidence.
+  ears: event
+- id: SYS-14
+  title: X-COM data path and simulation pace (runtime fixes 1–3)
+  section: '6.2'
+  line: 513
+  ECU: xverse-studio
+  Function: F-04
+  Type: timing
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-07 · STK-10
+  Verification: studio_run `bridgeP95Ms` ≤ 60 ms, `vcuReactionP95Ms` ≤ 100 ms, `vcuFreezes` = 0, `simSpeedMin` ≥ 0.85 · T
+    · SYS.5
+  Release: PoC
+  Status: draft
+  requirement: The xverse-studio shall, in every run it starts, forward on each X-COM route only the latest value at ingress,
+    give each component pipe a 1 MiB buffer and start CARLA at Low rendering quality, such that the outside-to-VCU hop stays
+    within 60 ms (p95 per direction), the `vcu_throttle_cmd` reaction within 100 ms (p95), no VCU freeze of 0.3 s or longer
+    occurs and `sim_clock_sts` advances by 0.85 s or more per wall-clock second in every 10 s window.
+  rationale: three of the four local runtime fixes (SYS-15 merged, §2), one work package on the factory's xverse-studio branch;
+    fix 4 is SYS-16 (OP-22).
+  ears: ubiquitous
+- id: SYS-21
+  title: Start refusal on a conflicting provider
+  section: '6.2'
+  line: 528
+  ECU: xverse-studio
+  Function: F-03
+  Type: diagnostic
+  ASIL / cyber: QM / not CS-relevant
+  Source: 'STK-04 · STK-02 · Appendix C #1, #2 · ADR-06'
+  Verification: 'SYS-T-06 conflict cases: refusal names the container or address; nothing of the card started; the user''s
+    containers still running · D · SYS.4'
+  Release: PoC
+  Status: draft
+  requirement: When a run of the card "Autoverse with HPC" starts, the xverse-studio shall refuse the start with a message
+    naming the conflicting container or address, without stopping it, if within 5 s a service 0x0BB8 offer not from `hpc`
+    is visible on `xverse-someip`, a `bridge-e2e` other than its own instance (172.31.42.2) or a radar-fusion ECU runs, the
+    `bridge-e2e` image digest differs from the enrolled one, or the board address 172.31.42.22 answers.
+  rationale: one 0x0BB8 provider and one pinned bridge per run; the user's stack is never touched (§1.1, v1.3 no runtime while
+    a board is on the net); 5 s is OP-25.
+  ears: event
+- id: SYS-22
+  title: Run end on hpc readiness timeout or loss
+  section: '6.2'
+  line: 543
+  ECU: xverse-studio
+  Function: F-05
+  Type: diagnostic
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-04 · OP-29
+  Verification: 'no CC app: failed at 120 s, nothing left · D · SYS.4 (SYS-T-06); PVM stopped while engaged: ended ≤ 5 s after
+    unhealthy, nothing left · T · SYS.5 (SYS-T-10)'
+  Release: PoC
+  Status: draft
+  requirement: If the hpc runner is not healthy within 120 s of its start or turns unhealthy during a run, then the xverse-studio
+    shall end the run with a verdict naming `hpc` readiness, stopping the vehicle loop first and then the processes and the
+    runner it started, within 5 s of that event.
+  rationale: 'the unchanged VCU holds the last `thruttle_req` while engaged, so loss of `hpc` must end the run (OP-29); XDL
+    readiness is `failurePolicy: fail-fast`.'
+  ears: unwanted
+- id: SYS-19
+  title: VCU boundary unchanged
+  section: '6.3'
+  line: 561
+  ECU: vcu
+  Function: F-02
+  Type: interface
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-10 · OP-24
+  Verification: 'SYS-T-07 / SYS-T-09: `vcu_cc_engage_sts` true then false; `vcu_throttle_cmd` at 5 Hz or more; studio_run
+    `vcuReactionP95Ms` ≤ 100 ms, `vcuFreezes` = 0 · T · SYS.5'
+  Release: PoC
+  Status: draft
+  requirement: The vcu shall continue to consume `ego_velocity_sts`, `thruttle_req` and the driver inputs and to produce `vcu_cc_engage_sts`
+    and `vcu_throttle_cmd` unchanged, applying the last received `thruttle_req` while `vcu_cc_engage_sts` is true and the
+    driver pedals while it is false.
+  rationale: '`hpc` replaces score-adas without a VCU change (OP-08); the VCU has no `thruttle_req` timeout, so loss of `hpc`
+    ends the run (SYS-22).'
+  ears: ubiquitous
+- id: SYS-16
+  title: Vehicle loop at 20 ticks per second (runtime fix 4)
+  section: '6.5'
+  line: 582
+  ECU: carla-sim
+  Function: F-04
+  Type: timing
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-07 · STK-10 · OP-22
+  Verification: ego_velocity_sts` and `sim_clock_sts` at 15 Hz or more on the router; studio_run `simSpeedMin` ≥ 0.85 · T
+    · SYS.5
+  Release: PoC
+  Status: draft
+  requirement: While a run started by the Studio provider is active, the carla-sim shall advance the synchronous simulation
+    at 20 ticks per second (0.05 s per tick), publishing `sim_clock_sts`, `ego_velocity_sts` and `adas_near_obstacle_distance`
+    on every tick and using the latest `vcu_throttle_cmd`, `vcu_cc_engage_sts`, `adas_cc_target_speed_sts` and `adas_near_obstacle_level`
+    received before each tick, with the manual control window publishing `ego_delta_speed_sts` unchanged on each Z / X key
+    press.
+  rationale: a 60 Hz loop in synchronous mode runs the simulation faster or slower than real time; 20 × 0.05 s = 1 s.
+  ears: state
+- id: SYS-20
+  title: Cluster boundary unchanged
+  section: '6.6'
+  line: 600
+  ECU: aaos-cluster
+  Function: F-02
+  Type: interface
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-10 · OP-24
+  Verification: 'SYS-T-07 / SYS-T-09: its inputs on the router (`adas_cc_target_speed_sts` set while engaged); VAL.1 step
+    2 shows the CC target · T · SYS.5'
+  Release: PoC
+  Status: draft
+  requirement: The aaos-cluster shall continue to consume `ego_velocity_sts`, `vcu_cc_engage_sts`, `adas_cc_target_speed_sts`
+    and `adas_near_obstacle_level` unchanged, showing the default obstacle level 0 while `adas_near_obstacle_level` is not
+    driven.
+  rationale: the cluster HMI stays as today (OP-07); the obstacle level arrives with the radar-fusion CR (OP-20).
+  ears: ubiquitous
+- id: SYS-17
+  title: '`bridge-e2e` routes of the CC signals'
+  section: '10.2'
+  line: 686
+  ECU: xcom-gateway
+  Function: F-02
+  Type: interface
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-04 · OP-23
+  Verification: 'SYS-T-02: the `hpc` outputs appear on their Zenoh keys as strings; SYS-T-07: studio_run `bridgeP95Ms` ≤ 60
+    ms, image digest equal to the enrolled one · T · SYS.4'
+  Release: PoC
+  Status: in review
+  requirement: The xcom-gateway shall route, in its `bridge-e2e` instance, `sim_clock_sts`, `ego_velocity_sts`, `ego_delta_speed_sts`,
+    `vcu_cc_engage_sts` and `adas_near_obstacle_distance` from Zenoh to SOME/IP service 0x1234, and `thruttle_req`, `adas_cc_target_speed_sts`
+    and, when offered, `adas_near_obstacle_level` (not offered by `hpc`, OP-20) from SOME/IP service 0x0BB8 to Zenoh, with
+    the §10.1 conversions, within 60 ms (p95) per direction, using in the card only the `bridge-e2e` image whose digest the
+    hpc enrolment recorded (ADR-06), with the mapping of §4; a different digest is refused (SYS-21) (OP-20).
+  rationale: the mapping stays unchanged; `hpc` replaces score-adas as the SOME/IP peer.
+  ears: ubiquitous
+- id: SYS-18
+  title: Zenoh router routes between the X-Verse ECUs
+  section: '10.2'
+  line: 701
+  ECU: xcom-gateway
+  Function: F-02
+  Type: interface
+  ASIL / cyber: QM / not CS-relevant
+  Source: STK-02 · STK-10 · OP-23
+  Verification: the eight driven §4 keys (all but SIG-08, OP-20) and the three driver-input keys observed on the router in
+    the run; studio_run `vcuReactionP95Ms` ≤ 100 ms · T · SYS.5
+  Release: PoC
+  Status: draft
+  requirement: The xcom-gateway shall forward, in its Zenoh router instance, `sim_clock_sts`, `ego_velocity_sts`, `ego_delta_speed_sts`,
+    `vcu_cc_engage_sts`, `adas_near_obstacle_distance`, `thruttle_req`, `adas_cc_target_speed_sts`, `adas_near_obstacle_level`,
+    `vcu_throttle_cmd` and the driver inputs of §4 between `carla-sim`, `vcu`, `aaos-cluster` and `bridge-e2e` with key and
+    payload unchanged, within the 60 ms (p95) hop budget of §7.1.
+  rationale: covers the unchanged producers and consumers `vcu`, `carla-sim` and `aaos-cluster` without a code change (OP-23).
+  ears: ubiquitous

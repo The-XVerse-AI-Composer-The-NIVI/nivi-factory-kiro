@@ -1,0 +1,41 @@
+# Build / test harness of one repo (design §8.1, §8.5). Used by scripts/harness.py.
+heavy: true             # v0.23.23: Phase B runs (check/integrate/sa/quality) take the host-wide heavy test slot, one at a time
+# Added at A7 r2 of REQ-001 (finding M-3). Bazel repo: the image fetches and builds at docker build time,
+# the test step runs offline (--network none).
+# Needs the clone's untracked cc_s-core/.nivi-repo-cache/ (score_devcontainer 1.11.1 archive, sha256 07d71a1b…3706),
+# copied read-only from the deployed volume eclipse-s-core-bazel-cache with the stack down; re-seed if the clone is recreated (A7 r3 m-24).
+# Image ~24 GB per check: prune superseded tags between checks (plan R-12, A7 r3 m-23). Static analysis: no Bazel analyser yet (accepted S0 gap, A7 m-21).
+repo: vecu/s-core
+team: SCORE-ADAS
+language: cpp17
+image: score-adas-harness
+build:
+  context: cc_s-core
+  dockerfile: ${NIVI_HOME}/harness/docker/vecu-s-core.Dockerfile   # outside the clone; ${NIVI_HOME} = the factory (v0.20)
+test:
+  # runs inside the image with --network none; JUnit goes to /out/junit.xml
+  cmd: cd /home/source/cc_s-core && bazel test --build_tests_only --test_output=errors -- //score/... -//score/tests/...; rc=$?; python3 /usr/local/bin/junit-merge.py bazel-testlogs/ /out/junit.xml; exit $rc
+test_paths:            # frozen for the builder once the test writer committed them
+  - cc_s-core/score/aeb/tests/                # unit tests + the mw::com stub harness (tests/stub_harness/)
+source_paths:          # where the builder may change code
+  - cc_s-core/score/aeb/src/
+  - cc_s-core/score/aeb/config/
+  - cc_s-core/score/aeb/BUILD
+static:
+  kind: bazel-cpp      # v0.20.5: clang-tidy (aquery compile commands) + shellcheck + ruff on changed lines
+knowledge:
+  - ~/xverse-factory/knowledge/guides/07-*.md
+  - cc_s-core/score/cruise_control/BUILD
+  - cc_s-core/score/cruise_control/src/cruise_control.h
+  - cc_s-core/score/cruise_control/tests/cruise_control_test.cpp
+  - cc_s-core/README.md
+check:                 # fast incremental `harness.py check` (design §21.5): reusable base image + persistent Bazel cache
+  mode: mount          # volume xvt-<feature>-score-adas-harness-cache; warm check 13 s build + ~2 min tests (was ~17 min)
+  dockerfile: ${NIVI_HOME}/harness/docker/vecu-s-core-base.Dockerfile
+  context: cc_s-core
+  src: cc_s-core
+  workdir: /home/source/cc_s-core
+  cache: /root/.cache/bazel
+  build: bazel build --build_tests_only -- //score/... -//score/tests/...
+  env:                 # bazelisk keeps the Bazel binary in the cache volume too (the test run is offline)
+    BAZELISK_HOME: /root/.cache/bazel/bazelisk

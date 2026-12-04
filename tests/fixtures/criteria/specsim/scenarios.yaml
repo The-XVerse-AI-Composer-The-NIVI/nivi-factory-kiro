@@ -1,0 +1,2 @@
+- {id: S1, ego: {speed_kmh: 50}, target: {distance_m: 80}, duration_s: 15}
+- {id: S1b, ego: {speed_kmh: 30}, target: {distance_m: 80}, duration_s: 15}

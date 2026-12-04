@@ -1,0 +1,20 @@
+2026-11-14T02:01:18+00:00 B11 integration vecu/hpc 20261114-0157-7dc4afe (early, during B5): PASS
+2026-11-14T02:01:18+00:00 B11 early feedback hpc: integration of vecu/hpc PASS while other ECUs build
+2026-11-14T02:01:57+00:00 CONDUCTOR studio_preflight (dry): run-446c7db3 needs retirement; enrolled QNX image = try-out build path (vecu/hpc/build/qnx.ifs) changed by the PR-007 rebuild -> re-enrol after deploy
+2026-11-14T02:14:29+00:00 LLM 148 builder -> done [47 turns, ctx 1.77 M, out 22 k]: PR-007: hpc card's someip-start runs an own bridge container (hpc-someip-bridge) as its own vsomeip routing host (172.31.42.1, SD 224.244.224.245:30490); quick 
+2026-11-14T02:35:39+00:00 C4 xverse-studio/XV-STUDIO: only tests that are red at the baseline (or accepted known red) failed: green by the delta rule
+2026-11-14T02:35:40+00:00 LLM 153 code-reviewer (sonnet) xverse-studio/XV-STUDIO attempt 1
+2026-11-14T02:36:15+00:00 LLM 153 code-reviewer -> done [13 turns, ctx 0.16 M, out 4 k]: RETURN: PR-007 bridge code has no tests at all and no SWR to trace to; 5 minor points on error mapping, stale container and state reset
+2026-11-14T02:36:15+00:00 LLM 154 builder (opus) xverse-studio/XV-STUDIO attempt 1
+2026-11-14T02:48:28+00:00 LLM 154 builder -> blocked [25 turns, ctx 0.57 M, out 8 k]: Fixed minor findings R1-03..06 (bridge errors give one coded refusal, stale container refused, state reset after cleanup, missing record keys refused); quick ha
+2026-11-14T03:14:52+00:00 C4 xverse-studio/XV-STUDIO: only tests that are red at the baseline (or accepted known red) failed: green by the delta rule
+2026-11-14T03:14:54+00:00 C4 xverse-studio/XV-STUDIO: attempt failed -> next tier opus: builder reported blocked: Fixed minor findings R1-03..06 (bridge errors give one coded refusal, stale container refused, state reset after cleanup, missing record keys refused); quick harness shows only the 5 baseline-red failures. Majors R1-01 (bridge tests; tests are frozen) and R1-02 (an SWR for 
+2026-11-14T03:14:55+00:00 LLM 155 builder (opus) xverse-studio/XV-STUDIO attempt 2
+2026-11-14T03:15:32+00:00 LLM 155 builder -> blocked [11 turns, ctx 0.26 M, out 3 k]: No new input since the last attempt: tests are still frozen at 26047aef and the TRS has no bridge SWR. Minors R1-03..06 are fixed in ece827d2. Majors R1-01 (bri
+2026-11-14T03:44:10+00:00 C4 xverse-studio/XV-STUDIO: 1 failing test(s), none of them this package's: one scripted rerun, no agent (tests.integration.test_reference_pause::test_campaign_cancellation_stops_a_paused_child_without_releasing_its_slot_early)
+2026-11-14T04:14:45+00:00 CONDUCTOR PR-007 stuck (review majors on code+tests -> builder blocked x2: tests frozen, no SWR). PO 04:15: fast lane CR-002 (SWR-49 under SYS-11, reopen XV-STUDIO --phase tests)
+2026-11-14T04:18:45+00:00 CONDUCTOR CR-002: SWR-53 (XV-STUDIO TRS, parent SYS-11) lint PASS; fast-lane readiness GO; spec state committed ba6f9d7; waits for Phase B to stop, then reopen --phase tests
+2026-11-14T04:25:11+00:00 REOPEN xverse-studio/XV-STUDIO: back to tests: changes/CR-002.md
+2026-11-14T04:25:13+00:00 FACTORY exec release 0.26.4 (/opt/nivi-factory/releases/0.26.4)
+2026-11-14T04:25:14+00:00 == B5-crews
+2026-11-14T04:25:16+00:00 LLM 155 test-writer (sonnet) xverse-studio/XV-STUDIO attempt 1

@@ -1,0 +1,23 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Profile
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: native-runtime
+  version: 1.0.0
+  description: Declarative profile; no installation or execution authority.
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  extensionNamespace: io.xverse.studio.native-runtime
+  schemaRef: https://schemas.xverse.io/studio/native-runtime/1.0/schema.json
+  compatibleApiVersions:
+  - xverse.io/xdl/v1alpha1
+  documentationRef: urn:xverse:studio:native-runtime:1.0
+  conflictPolicy: reject

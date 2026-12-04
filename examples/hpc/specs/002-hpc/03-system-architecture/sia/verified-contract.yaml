@@ -1,0 +1,748 @@
+req: REQ-002
+where: live
+at: '2026-11-15T03:32:35+00:00'
+evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235
+hops:
+  H-SIG-01-hpc-1:
+    signal: SIG-01
+    transport: zenoh
+    from: carla-sim
+    to: xcom-gateway
+    pair: carla-sim->hpc
+    fields:
+      key:
+        expected: vehicle/status/clock_status
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every simulation tick, 50 ms (SYS-16)
+        status: assumed
+        observed: not probed
+  H-SIG-01-hpc-2:
+    signal: SIG-01
+    transport: someip
+    from: xcom-gateway
+    to: hpc
+    pair: carla-sim->hpc
+    fields:
+      service:
+        expected: '0x1234'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '30500'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30500'
+        status: assumed
+        observed: no event 0x7724 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x7724 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-02-hpc-1:
+    signal: SIG-02
+    transport: zenoh
+    from: carla-sim
+    to: xcom-gateway
+    pair: carla-sim->hpc
+    fields:
+      key:
+        expected: vehicle/status/velocity_status
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 260.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every simulation tick, 50 ms
+        status: assumed
+        observed: not probed
+  H-SIG-02-hpc-2:
+    signal: SIG-02
+    transport: someip
+    from: xcom-gateway
+    to: hpc
+    pair: carla-sim->hpc
+    fields:
+      service:
+        expected: '0x1234'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '30501'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30501'
+        status: assumed
+        observed: no event 0x7725 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x7725 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-02-vcu-1:
+    signal: SIG-02
+    transport: zenoh
+    from: carla-sim
+    to: vcu
+    pair: carla-sim->vcu
+    fields:
+      key:
+        expected: vehicle/status/velocity_status
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 260.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every simulation tick, 50 ms
+        status: assumed
+        observed: not probed
+  H-SIG-02-aaos-cluster-1:
+    signal: SIG-02
+    transport: zenoh
+    from: carla-sim
+    to: aaos-cluster
+    pair: carla-sim->aaos-cluster
+    fields:
+      key:
+        expected: vehicle/status/velocity_status
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 260.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every simulation tick, 50 ms
+        status: assumed
+        observed: not probed
+  H-SIG-03-hpc-1:
+    signal: SIG-03
+    transport: zenoh
+    from: carla-sim
+    to: xcom-gateway
+    pair: carla-sim->hpc
+    fields:
+      key:
+        expected: vehicle/control/delta_speed
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - -20.0
+        - 20.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: event per Z/X press (never 0); bridge sends its own 0 after 100 ms; hpc applies each non-zero event exactly once (SYS-03, OP-31)
+        status: assumed
+        observed: not probed
+  H-SIG-03-hpc-2:
+    signal: SIG-03
+    transport: someip
+    from: xcom-gateway
+    to: hpc
+    pair: carla-sim->hpc
+    fields:
+      service:
+        expected: '0x1234'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '30502'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30502'
+        status: assumed
+        observed: no event 0x7726 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x7726 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-04-hpc-1:
+    signal: SIG-04
+    transport: zenoh
+    from: vcu
+    to: xcom-gateway
+    pair: vcu->hpc
+    fields:
+      key:
+        expected: vcu/control/cc_engage_sts
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: bool
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 1.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: on change and cyclic as today
+        status: assumed
+        observed: not probed
+  H-SIG-04-hpc-2:
+    signal: SIG-04
+    transport: someip
+    from: xcom-gateway
+    to: hpc
+    pair: vcu->hpc
+    fields:
+      service:
+        expected: '0x1234'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '30503'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30503'
+        status: assumed
+        observed: no event 0x7727 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: bool
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x7727 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-04-aaos-cluster-1:
+    signal: SIG-04
+    transport: zenoh
+    from: vcu
+    to: aaos-cluster
+    pair: vcu->aaos-cluster
+    fields:
+      key:
+        expected: vcu/control/cc_engage_sts
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: bool
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 1.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: on change and cyclic as today
+        status: assumed
+        observed: not probed
+  H-SIG-04-carla-sim-1:
+    signal: SIG-04
+    transport: zenoh
+    from: vcu
+    to: carla-sim
+    pair: vcu->carla-sim
+    fields:
+      key:
+        expected: vcu/control/cc_engage_sts
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: bool
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 1.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: on change and cyclic as today
+        status: assumed
+        observed: not probed
+  H-SIG-05-hpc-1:
+    signal: SIG-05
+    transport: zenoh
+    from: carla-sim
+    to: xcom-gateway
+    pair: carla-sim->hpc
+    fields:
+      key:
+        expected: adas/radar_sensor/near_obstacle_distance
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 50.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every simulation tick, 50 ms
+        status: assumed
+        observed: not probed
+  H-SIG-05-hpc-2:
+    signal: SIG-05
+    transport: someip
+    from: xcom-gateway
+    to: hpc
+    pair: carla-sim->hpc
+    fields:
+      service:
+        expected: '0x1234'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '30504'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30504'
+        status: assumed
+        observed: no event 0x7728 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x7728 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-06-vcu-1:
+    signal: SIG-06
+    transport: someip
+    from: hpc
+    to: xcom-gateway
+    pair: hpc->vcu
+    fields:
+      service:
+        expected: '0x0BB8'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30601'
+        status: assumed
+        observed: no event 0x7789 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x0001 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-06-vcu-2:
+    signal: SIG-06
+    transport: zenoh
+    from: xcom-gateway
+    to: vcu
+    pair: hpc->vcu
+    fields:
+      key:
+        expected: adas/cruise_control/thruttle_req
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - -3.0
+        - 2.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every 50 ms CC cycle while engaged; none while disengaged (SYS-04)
+        status: assumed
+        observed: not probed
+  H-SIG-07-aaos-cluster-1:
+    signal: SIG-07
+    transport: someip
+    from: hpc
+    to: xcom-gateway
+    pair: hpc->aaos-cluster
+    fields:
+      service:
+        expected: '0x0BB8'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30600'
+        status: assumed
+        observed: no event 0x7788 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x0001 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-07-aaos-cluster-2:
+    signal: SIG-07
+    transport: zenoh
+    from: xcom-gateway
+    to: aaos-cluster
+    pair: hpc->aaos-cluster
+    fields:
+      key:
+        expected: adas/cruise_control/target_speed
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 1000.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every 50 ms CC cycle while engaged
+        status: assumed
+        observed: not probed
+  H-SIG-07-carla-sim-1:
+    signal: SIG-07
+    transport: someip
+    from: hpc
+    to: xcom-gateway
+    pair: hpc->carla-sim
+    fields:
+      service:
+        expected: '0x0BB8'
+        status: assumed
+        observed: not probed
+      instance:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      major:
+        expected: '0'
+        status: assumed
+        observed: not probed
+      eventgroup:
+        expected: '1'
+        status: assumed
+        observed: not probed
+      event:
+        expected: '30600'
+        status: assumed
+        observed: no event 0x7788 in 0 records
+        evidence: 'no capture: neither end runs with a network namespace'
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      offerer:
+        expected: hpc
+        status: assumed
+        observed: not probed
+      subscriber:
+        expected: xcom-gateway
+        status: assumed
+        observed: not probed
+      offer:
+        status: assumed
+        observed: no capture
+        evidence: 'no capture: neither end runs with a network namespace'
+      subscription:
+        status: assumed
+        observed: no SUBSCRIBE_ACK for 0x0001 in the window (cyclic SD; a subscription made before the capture is not repeated)
+        evidence: 'no capture: neither end runs with a network namespace'
+  H-SIG-07-carla-sim-2:
+    signal: SIG-07
+    transport: zenoh
+    from: xcom-gateway
+    to: carla-sim
+    pair: hpc->carla-sim
+    fields:
+      key:
+        expected: adas/cruise_control/target_speed
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 1000.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every 50 ms CC cycle while engaged
+        status: assumed
+        observed: not probed
+  H-SIG-08-aaos-cluster-1:
+    signal: SIG-08
+    transport: zenoh
+    from: carla-sim
+    to: aaos-cluster
+    pair: carla-sim->aaos-cluster
+    fields:
+      key:
+        expected: adas/radar_fusion/near_obstacle_level
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: uint8
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 3.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: every simulation tick by carla-sim (unchanged); not driven by hpc
+        status: assumed
+        observed: not probed
+  H-SIG-09-carla-sim-1:
+    signal: SIG-09
+    transport: zenoh
+    from: vcu
+    to: carla-sim
+    pair: vcu->carla-sim
+    fields:
+      key:
+        expected: vcu/control/throttle_cmd
+        status: assumed
+        observed: no sample in the window
+        evidence: <tryout>/hpc/specs/002-hpc/03-system-architecture/sia/evidence/probe-live-20261115-033235/zenoh.json
+      type:
+        expected: float32
+        status: assumed
+        observed: not probed
+      range:
+        expected:
+        - 0.0
+        - 1.0
+        status: assumed
+        observed: not probed
+      cycle:
+        expected: cyclic with the VCU loop (>= 5 Hz, SYS-19)
+        status: assumed
+        observed: not probed
+experiments: {}

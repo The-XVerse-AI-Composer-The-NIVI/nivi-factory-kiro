@@ -1,0 +1,708 @@
+{
+ "req": "REQ-001",
+ "feature": "aeb",
+ "title": "Automatic Emergency Braking with cluster warning",
+ "state": "baselined",
+ "lead_time_h": {
+  "request_to_H1": 24.3,
+  "H1_to_H2": 210.3,
+  "request_to_H2": 234.7
+ },
+ "phase_b_steps": [
+  {
+   "step": "B0-prep",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 0.0,
+   "found": 0,
+   "passed": 1
+  },
+  {
+   "step": "B2-architecture",
+   "sessions": 24,
+   "context": 28635072,
+   "output": 552413,
+   "usd": 28.24766260000001,
+   "llm_s": 5038.967000000001,
+   "wall_s": 5859.0,
+   "found": 7,
+   "passed": 17
+  },
+  {
+   "step": "B1-baseline",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 6619.0,
+   "found": 0,
+   "passed": 1
+  },
+  {
+   "step": "B5-crews",
+   "sessions": 139,
+   "context": 69124621,
+   "output": 1349151,
+   "usd": 62.87703739999999,
+   "llm_s": 18458.0,
+   "wall_s": 37544.0,
+   "found": 85,
+   "passed": 55
+  },
+  {
+   "step": "B11-integration",
+   "sessions": 2,
+   "context": 313515,
+   "output": 6008,
+   "usd": 0.22205660000000002,
+   "llm_s": 64.116,
+   "wall_s": 14715.0,
+   "found": 9,
+   "passed": 100
+  },
+  {
+   "step": "B13-system",
+   "sessions": 3,
+   "context": 1709219,
+   "output": 35559,
+   "usd": 0.75839486,
+   "llm_s": 264.21299999999997,
+   "wall_s": 1380.0,
+   "found": 0,
+   "passed": 66
+  },
+  {
+   "step": "B14-runtime",
+   "sessions": 1,
+   "context": 1583888,
+   "output": 49114,
+   "usd": 2.0581247999999994,
+   "llm_s": 434.752,
+   "wall_s": 3735.0,
+   "found": 30,
+   "passed": 13
+  },
+  {
+   "step": "B15-docs",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 27.0,
+   "found": 0,
+   "passed": 0
+  },
+  {
+   "step": "B17-audit",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 24.0,
+   "found": 0,
+   "passed": 0
+  },
+  {
+   "step": "B18-guard",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 6.0,
+   "found": 0,
+   "passed": 7
+  },
+  {
+   "step": "H2",
+   "sessions": 0,
+   "context": 0,
+   "output": 0,
+   "usd": 0.0,
+   "llm_s": 0.0,
+   "wall_s": 5.0,
+   "found": 11,
+   "passed": 3
+  }
+ ],
+ "effort": {
+  "llm_visits": 174,
+  "visit_budget": 180,
+  "sessions_b": 169,
+  "context_tokens_m": 89.7,
+  "output_tokens_k": 1801,
+  "usd_b": 94.16,
+  "llm_hours_b": 6.7,
+  "team_questions": 0
+ },
+ "quality": {
+  "code-review": {
+   "tasks": 16,
+   "first_time_right_pct": 44,
+   "max_attempt": 4
+  },
+  "failure-routing": {
+   "tasks": 4,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "fast-lane": {
+   "tasks": 11,
+   "first_time_right_pct": 55,
+   "max_attempt": 4
+  },
+  "feature-interaction": {
+   "tasks": 2,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "implementation": {
+   "tasks": 23,
+   "first_time_right_pct": 100,
+   "max_attempt": 3
+  },
+  "interview": {
+   "tasks": 6,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "lint": {
+   "tasks": 2,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "readiness": {
+   "tasks": 64,
+   "first_time_right_pct": 56,
+   "max_attempt": 18
+  },
+  "sw-architecture": {
+   "tasks": 12,
+   "first_time_right_pct": 33,
+   "max_attempt": 3
+  },
+  "sys-architecture": {
+   "tasks": 4,
+   "first_time_right_pct": 50,
+   "max_attempt": 10
+  },
+  "tara": {
+   "tasks": 1,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "test-writing": {
+   "tasks": 48,
+   "first_time_right_pct": 58,
+   "max_attempt": 3
+  },
+  "triage": {
+   "tasks": 4,
+   "first_time_right_pct": 100,
+   "max_attempt": 1
+  },
+  "uc-review": {
+   "tasks": 6,
+   "first_time_right_pct": 33,
+   "max_attempt": 2
+  },
+  "uc-section": {
+   "tasks": 16,
+   "first_time_right_pct": 56,
+   "max_attempt": 4
+  }
+ },
+ "packages": {
+  "score-adas/sw-xverse-app/sw-app-adas/NA": {
+   "tier": "sonnet",
+   "attempt": 0
+  },
+  "score-adas/sw-xverse-platform/sw-xverse-platform-communication/SCORE-COM": {
+   "tier": "opus",
+   "attempt": 0
+  },
+  "score-adas/sw-xverse-platform/sw-xverse-platform-lifecycle/SCORE-LCM": {
+   "tier": "sonnet",
+   "attempt": 0
+  },
+  "xcom-gateway/sw-xverse-platform/sw-xverse-platform-communication/XV-XCOM": {
+   "tier": "sonnet",
+   "attempt": 1
+  },
+  "aaos-cluster/sw-xverse-app/sw-app-cluster-hmi/NA": {
+   "tier": "sonnet",
+   "attempt": 1
+  },
+  "vcu/sw-xverse-app/sw-app-vehicle-motion/NA": {
+   "tier": "sonnet",
+   "attempt": 1
+  },
+  "carla-sim/sw-xverse-app/sw-app-vehicle-motion/NA": {
+   "tier": "sonnet",
+   "attempt": 0
+  }
+ },
+ "size": {
+  "SYS": 101,
+  "SWR": 150,
+  "packages": 7
+ },
+ "defects": [
+  {
+   "id": "PR-001",
+   "stage": "other",
+   "found": null,
+   "title": "PR-001 \u2014 AEB never leaves STANDBY with the deployed CARLA radar rate",
+   "by": "2026-11-03, live e2e run S1-50 on the deployed X-Verse stack (demo lane) |"
+  },
+  {
+   "id": "PR-002",
+   "stage": "other",
+   "found": null,
+   "title": "PR-002 \u2014 AEB ignores parked cars that are part of the CARLA map (REQ-001)",
+   "by": "# PR-002 \u2014 AEB ignores parked cars that are part of the CARLA map (REQ-001)\n\n- Date: 2026-11-09 \u00b7 Raised by: PO (PO17371), manual drive on the local X-Verse "
+  },
+  {
+   "id": "PR-003",
+   "stage": "system-bench",
+   "found": null,
+   "title": "PR-003 \u2014 The B13 ECU bench cannot run the score-adas container tests (ITC-101b \u2026 ITC-156) (REQ-001)",
+   "by": "# PR-003 \u2014 The B13 ECU bench cannot run the score-adas container tests (ITC-101b \u2026 ITC-156) (REQ-001)\n\n- Date: 2026-11-10 \u00b7 Raised by: PO (PO17371) at H2 of "
+  },
+  {
+   "id": "PR-004",
+   "stage": "live",
+   "found": null,
+   "title": "PR-004 \u2014 aeb_probe does not compile (found at the B14 release-candidate deploy) (REQ-001)",
+   "by": "# PR-004 \u2014 aeb_probe does not compile (found at the B14 release-candidate deploy) (REQ-001)\n\n- Date: 2026-11-10 \u00b7 Raised by: the conductor at B14-deploy (factor"
+  },
+  {
+   "id": "PR-005",
+   "stage": "live",
+   "found": null,
+   "title": "PR-005 \u2014 gatewayd segfaults intermittently at start-up (REQ-001; platform defect, not a team package)",
+   "by": "# PR-005 \u2014 gatewayd segfaults intermittently at start-up (REQ-001; platform defect, not a team package)\n\n- Date: 2026-11-10 \u00b7 Raised by: the conductor at B14 (f"
+  },
+  {
+   "id": "PR-006",
+   "stage": "live",
+   "found": null,
+   "title": "PR-006 \u2014 aeb_status is not sent cyclically on the network (only on change) (REQ-001)",
+   "by": "# PR-006 \u2014 aeb_status is not sent cyclically on the network (only on change) (REQ-001)\n\n- Date: 2026-11-10 \u00b7 Found by: B14 ECU bench ITC106 (SWR-106) on the rel"
+  },
+  {
+   "id": "PR-007",
+   "stage": "live",
+   "found": null,
+   "title": "PR-007 \u2014 SOME/IP subscribe-ack of AEB output 0x0BBB arrives 11 s after someipd start (limit 5 s)",
+   "by": "# PR-007 \u2014 SOME/IP subscribe-ack of AEB output 0x0BBB arrives 11 s after someipd start (limit 5 s)\n\n- **Status:** known problem, accepted by the PO at H2 (2026-"
+  }
+ ],
+ "defects_by_stage": {
+  "other": 2,
+  "system-bench": 1,
+  "live": 4
+ },
+ "escaped_H2": 0,
+ "changes": {
+  "total": 9,
+  "fast": 2
+ },
+ "system_tests": {
+  "S1-30": {
+   "verdict": "BENCH",
+   "where": "B14 live"
+  },
+  "S1-50": {
+   "verdict": "FAIL",
+   "where": "B14 live"
+  },
+  "S8a": {
+   "verdict": "BENCH",
+   "where": "B14 live"
+  },
+  "S8b": {
+   "verdict": "NO DATA",
+   "where": "B14 live"
+  },
+  "S8c": {
+   "verdict": "BENCH",
+   "where": "B14 live"
+  },
+  "S8d": {
+   "verdict": "BENCH",
+   "where": "B14 live"
+  },
+  "SYS-T-01": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-02": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-03": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-04": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-05": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-06": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-07": {
+   "verdict": "PASS",
+   "where": "B13 bench"
+  },
+  "SYS-T-08": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-09": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-10": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-11": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-12": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-13": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-14": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-15": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-16": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-17": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-18": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-19": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-20": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-21": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-22": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-23": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-24": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-25": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-26": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-27": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-28": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-29": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-30": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-31": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-32": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-33": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-34": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-35": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-36": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-37": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-38": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-39": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-40": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-41": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-42": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-43": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-44": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-45": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-46": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-47": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-48": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-49": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-50": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-51": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-52": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-53": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-54": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-55": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-56": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-57": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-58": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-59": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-60": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-61": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-62": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-63": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-64": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-65": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-66": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-67": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-68": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-69": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-70": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-71": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-72": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-73": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-74": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-75": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-76": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-77": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-78": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-79": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-80": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-81": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-82": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-83": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-84": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-85": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-86": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-87": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-88": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-89": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-90": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  },
+  "SYS-T-91": {
+   "verdict": "NOT RUN (not automated: runtime row for the PO / SIA)",
+   "where": "-"
+  }
+ },
+ "system_pass": "7 of 97"
+}

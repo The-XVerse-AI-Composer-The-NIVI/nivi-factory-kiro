@@ -1,0 +1,28 @@
+# Build / test harness of one repo (design §8.1, §8.5). Used by scripts/harness.py.
+# The repo is cloned to ~/xverse-tryout/<feature>/<repo>; images are tagged xverse-tryout/<feature>/<image>:<tag>.
+repo: bridges/someip
+team: XV-XCOM
+language: cpp17
+image: zenoh-someip-bridge
+build:
+  context: zenoh-someip-bridge
+  dockerfile: zenoh-someip-bridge/docker/Dockerfile
+test:
+  # runs inside the image with --network none; JUnit goes to /out/junit.xml
+  cmd: ctest --test-dir build --output-on-failure --output-junit /out/junit.xml
+test_paths:            # frozen for the builder once the test writer committed them
+  - zenoh-someip-bridge/tests/
+source_paths:          # where the builder may change code (plus CMakeLists.txt to add sources)
+  - zenoh-someip-bridge/src/
+  - zenoh-someip-bridge/include/
+  - zenoh-someip-bridge/config/
+  - zenoh-someip-bridge/tools/
+  - zenoh-someip-bridge/CMakeLists.txt
+static:
+  kind: cpp-cmake
+  cmake_dir: zenoh-someip-bridge
+  extensions: [.cpp, .cc, .hpp, .h]
+knowledge:
+  - ~/xverse-factory/knowledge/guides/01-*.md
+  - zenoh-someip-bridge/config/mapping.json
+  - zenoh-someip-bridge/README.md

@@ -1,0 +1,859 @@
+{
+ "okf": {
+  "okf": "1.0",
+  "id": "xverse-catalog/signal-catalog",
+  "title": "X-Verse signal catalog",
+  "source": "xverse-catalog",
+  "source_type": "generated",
+  "retrieved": "2026-11-10",
+  "generated_by": "~/xverse-kb/scripts/signal_catalog.py build",
+  "branch": "dev/sdv-hackathon-2026",
+  "inputs": {
+   "message_map": "~/autoverse:UseCases/SDV_Hackathon_2026/Architecture/message_map.xlsx",
+   "someip_mapping": "~/autoverse/bridges/someip:zenoh-someip-bridge/config/mapping.json",
+   "carla_signals": "~/autoverse/bridges/carla:examples/signals_config.json"
+  }
+ },
+ "note": "GENERATED. Do not edit; change the sources and rebuild. Where the bridge config and message_map disagree, the bridge config is what runs (see `issues`).",
+ "ecus": [
+  "AAOS",
+  "ADAS Radar Fusion",
+  "ADAS S-CORE",
+  "BCM",
+  "VCU",
+  "Vehicle Manual Control",
+  "Virtual Vehicle"
+ ],
+ "signals": [
+  {
+   "name": "sim_clock_sts",
+   "provider": "Virtual Vehicle",
+   "consumers": [
+    "ADAS S-CORE"
+   ],
+   "description": "Delta Time between two consecutive CARLA Simulation frames. System timestamp for PID computation timing",
+   "type": "float32",
+   "min": 0,
+   "max": 10000,
+   "unit": "ms",
+   "sources": [
+    "message_map.xlsx@211570f row 4",
+    "bridges/someip mapping.json@70cdbf8 zenoh_to_someip[0]",
+    "bridges/carla signals_config.json@047ab31 signals.sim_clock_sts"
+   ],
+   "zenoh": {
+    "key": "vehicle/status/clock_status"
+   },
+   "someip": {
+    "service": 4660,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30500
+   },
+   "bridge_routes": [
+    {
+     "direction": "zenoh_to_someip",
+     "service": 4660,
+     "instance": 1,
+     "eventgroup": 30500,
+     "event": 30500,
+     "someip_type": "float32",
+     "zenoh_type": "string",
+     "byte_order": "native",
+     "scale": 1000.0
+    }
+   ],
+   "carla_bridge": "provides"
+  },
+  {
+   "name": "ego_velocity_sts",
+   "provider": "Virtual Vehicle",
+   "consumers": [
+    "ADAS S-CORE",
+    "VCU",
+    "AAOS"
+   ],
+   "description": "Current vehicle velocity measured from CARLA Simulator",
+   "type": "float32",
+   "min": 0,
+   "max": 260,
+   "unit": "km/h",
+   "sources": [
+    "message_map.xlsx@211570f row 5",
+    "bridges/someip mapping.json@70cdbf8 zenoh_to_someip[1]",
+    "bridges/carla signals_config.json@047ab31 signals.ego_velocity_sts"
+   ],
+   "zenoh": {
+    "key": "vehicle/status/velocity_status"
+   },
+   "someip": {
+    "service": 4660,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30501
+   },
+   "can": {
+    "id": "0x1F3",
+    "bytes": "4-5",
+    "bits": "ALL",
+    "raw_type": "UINT16",
+    "resolution": 0.00396734
+   },
+   "bridge_routes": [
+    {
+     "direction": "zenoh_to_someip",
+     "service": 4660,
+     "instance": 1,
+     "eventgroup": 30501,
+     "event": 30501,
+     "someip_type": "float32",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ],
+   "carla_bridge": "provides"
+  },
+  {
+   "name": "adas_near_obstacle_distance",
+   "provider": "Virtual Vehicle",
+   "consumers": [
+    "ADAS Radar Fusion"
+   ],
+   "description": "Nearest obstacle distance im meters",
+   "type": "float32",
+   "min": 0,
+   "max": 50,
+   "unit": "m",
+   "sources": [
+    "message_map.xlsx@211570f row 6",
+    "bridges/someip mapping.json@70cdbf8 zenoh_to_someip[4]",
+    "bridges/carla signals_config.json@047ab31 signals.adas_near_obstacle_distance"
+   ],
+   "zenoh": {
+    "key": "adas/radar_sensor/near_obstacle_distance"
+   },
+   "someip": {
+    "service": 4660,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30504
+   },
+   "bridge_routes": [
+    {
+     "direction": "zenoh_to_someip",
+     "service": 4660,
+     "instance": 1,
+     "eventgroup": 30504,
+     "event": 63272,
+     "someip_type": "float32",
+     "zenoh_type": "string",
+     "byte_order": "big"
+    }
+   ],
+   "carla_bridge": "provides"
+  },
+  {
+   "name": "ego_acc_pedal_sts",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "VCU"
+   ],
+   "description": "Acceleration pedal course, from 0.0 (acceleration pedal released) to 1.0 (fully pressed)",
+   "type": "float32",
+   "min": 0,
+   "max": 1,
+   "unit": "scalar",
+   "sources": [
+    "message_map.xlsx@211570f row 7"
+   ],
+   "zenoh": {
+    "key": "vehicle/command/acc_pedal_sts"
+   },
+   "can": {
+    "id": "0x1F3",
+    "bytes": "0-1",
+    "bits": "ALL",
+    "raw_type": "UINT16",
+    "resolution": 1.526e-05
+   }
+  },
+  {
+   "name": "ego_brake_pedal_sts",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "VCU"
+   ],
+   "description": "Brake pedal course, from 0.0 (brake pedal released) to 1.0 (fully pressed)",
+   "type": "float32",
+   "min": 0,
+   "max": 1,
+   "unit": "scalar",
+   "sources": [
+    "message_map.xlsx@211570f row 8"
+   ],
+   "zenoh": {
+    "key": "vehicle/command/brake_pedal_sts"
+   },
+   "can": {
+    "id": "0x1F3",
+    "bytes": "2-3",
+    "bits": "ALL",
+    "raw_type": "UINT16",
+    "resolution": 1.526e-05
+   }
+  },
+  {
+   "name": "ego_delta_speed_sts",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "ADAS S-CORE"
+   ],
+   "description": "Speed increment/decrement command (adjusts target velocity when PID active)",
+   "type": "float32",
+   "min": 0,
+   "max": 20,
+   "unit": "km/h",
+   "sources": [
+    "message_map.xlsx@211570f row 9",
+    "bridges/someip mapping.json@70cdbf8 zenoh_to_someip[2]"
+   ],
+   "zenoh": {
+    "key": "vehicle/control/delta_speed"
+   },
+   "someip": {
+    "service": 4660,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30502
+   },
+   "bridge_routes": [
+    {
+     "direction": "zenoh_to_someip",
+     "service": 4660,
+     "instance": 1,
+     "eventgroup": 30502,
+     "event": 30502,
+     "someip_type": "float32",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ]
+  },
+  {
+   "name": "ego_cc_engage_req",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "VCU"
+   ],
+   "description": "Command from the user to enable or disable the Cruise Control",
+   "type": "boolean (string)",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 10"
+   ],
+   "zenoh": {
+    "key": "vehicle/control/cc_engage_req"
+   },
+   "can": {
+    "id": "0x1F0",
+    "bytes": "0",
+    "bits": "0",
+    "raw_type": "Boolean",
+    "resolution": 1
+   }
+  },
+  {
+   "name": "ego_reverse_req",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "VCU"
+   ],
+   "description": "Command from the user to enable or disable the Reverse Mode",
+   "type": "boolean (string)",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 11"
+   ],
+   "zenoh": {
+    "key": "vehicle/control/reverse_req"
+   },
+   "can": {
+    "id": "0x1F0",
+    "bytes": "0",
+    "bits": "1",
+    "raw_type": "Boolean",
+    "resolution": 1
+   }
+  },
+  {
+   "name": "ego_autopilot_engage_req",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "VCU"
+   ],
+   "description": "Command from the user to enable or disable the Autopilot Mode",
+   "type": "boolean (string)",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 12"
+   ],
+   "zenoh": {
+    "key": "vehicle/control/autopilot_engage_req"
+   },
+   "can": {
+    "id": "0x1F0",
+    "bytes": "0",
+    "bits": "2",
+    "raw_type": "Boolean",
+    "resolution": 1
+   }
+  },
+  {
+   "name": "ego_steer_sts",
+   "provider": "Vehicle Manual Control",
+   "consumers": [
+    "Virtual Vehicle"
+   ],
+   "description": "Steering wheel angle course, from -1.0 (steering fully turned to the left) to 1.0 (steering fully turned to the right)",
+   "type": "float32",
+   "min": -1,
+   "max": 1,
+   "unit": "scalar",
+   "sources": [
+    "message_map.xlsx@211570f row 13",
+    "bridges/carla signals_config.json@047ab31 signals.ego_steer_sts"
+   ],
+   "zenoh": {
+    "key": "vehicle/command/steer_sts"
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "vcu_cc_engage_sts",
+   "provider": "VCU",
+   "consumers": [
+    "ADAS S-CORE",
+    "AAOS",
+    "Virtual Vehicle",
+    "Vehicle Manual Control"
+   ],
+   "description": "Signal to indicate that the Cruise Control is enabled or disabled",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 14",
+    "bridges/someip mapping.json@70cdbf8 zenoh_to_someip[3]",
+    "bridges/carla signals_config.json@047ab31 signals.vcu_cc_engage_sts"
+   ],
+   "zenoh": {
+    "key": "vcu/control/cc_engage_sts"
+   },
+   "someip": {
+    "service": 4660,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30503
+   },
+   "can": {
+    "id": "0x1F1",
+    "bytes": "0",
+    "bits": "0",
+    "raw_type": "Boolean",
+    "resolution": 1
+   },
+   "bridge_routes": [
+    {
+     "direction": "zenoh_to_someip",
+     "service": 4660,
+     "instance": 1,
+     "eventgroup": 30503,
+     "event": 30503,
+     "someip_type": "bool",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ],
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "vcu_reverse_sts",
+   "provider": "VCU",
+   "consumers": [
+    "BCM",
+    "AAOS",
+    "Virtual Vehicle",
+    "Vehicle Manual Control"
+   ],
+   "description": "Signal to indicate that the Reverse Mode is enabled or disabled",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 15",
+    "bridges/carla signals_config.json@047ab31 signals.vcu_reverse_sts"
+   ],
+   "zenoh": {
+    "key": "vcu/control/reverse_sts"
+   },
+   "can": {
+    "id": "0x1F1",
+    "bytes": "0",
+    "bits": "1",
+    "raw_type": "Boolean",
+    "resolution": 1
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "vcu_brake_sts",
+   "provider": "VCU",
+   "consumers": [
+    "BCM"
+   ],
+   "description": "Brake status, it is true if brake is activated or false otherwise",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 16",
+    "bridges/carla signals_config.json@047ab31 signals.vcu_brake_sts"
+   ],
+   "zenoh": {
+    "key": "vcu/control/brake_sts"
+   },
+   "can": {
+    "id": "0x1F1",
+    "bytes": "0",
+    "bits": "2",
+    "raw_type": "Boolean",
+    "resolution": 1
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "vcu_autopilot_engage_sts",
+   "provider": "VCU",
+   "consumers": [
+    "ADAS S-CORE",
+    "AAOS",
+    "Virtual Vehicle",
+    "Vehicle Manual Control"
+   ],
+   "description": "Signal to indicate that the Autopilot Mode is enabled or disabled",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 17"
+   ],
+   "zenoh": {
+    "key": "vcu/control/autopilot_engage_sts"
+   },
+   "someip": {
+    "service": 4660,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30505
+   },
+   "can": {
+    "id": "0x1F1",
+    "bytes": "0",
+    "bits": "3",
+    "raw_type": "Boolean",
+    "resolution": 1
+   }
+  },
+  {
+   "name": "vcu_brake_cmd",
+   "provider": "VCU",
+   "consumers": [
+    "AAOS",
+    "Virtual Vehicle"
+   ],
+   "description": "Brake strength from 0.0 (brake released) to 1.0 (full brake)",
+   "type": "float32",
+   "min": 0,
+   "max": 1,
+   "unit": "scalar",
+   "sources": [
+    "message_map.xlsx@211570f row 18",
+    "bridges/carla signals_config.json@047ab31 signals.vcu_brake_cmd"
+   ],
+   "zenoh": {
+    "key": "vcu/control/brake_cmd"
+   },
+   "can": {
+    "id": "0x1F2",
+    "bytes": "0-1",
+    "bits": "ALL",
+    "raw_type": "UINT16",
+    "resolution": 1.526e-05
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "vcu_throttle_cmd",
+   "provider": "VCU",
+   "consumers": [
+    "AAOS",
+    "Virtual Vehicle"
+   ],
+   "description": "Acceleration intensity from 0.0 (no acceleration) to 1.0 (full acceleration)",
+   "type": "float32",
+   "min": 0,
+   "max": 1,
+   "unit": "scalar",
+   "sources": [
+    "message_map.xlsx@211570f row 19",
+    "bridges/carla signals_config.json@047ab31 signals.vcu_throttle_cmd"
+   ],
+   "zenoh": {
+    "key": "vcu/control/throttle_cmd"
+   },
+   "can": {
+    "id": "0x1F2",
+    "bytes": "2-3",
+    "bits": "ALL",
+    "raw_type": "UINT16",
+    "resolution": 1.526e-05
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "adas_cc_target_speed_sts",
+   "provider": "ADAS S-CORE",
+   "consumers": [
+    "AAOS",
+    "Virtual Vehicle"
+   ],
+   "description": "Current target velocity for Cruise Control",
+   "type": "float32",
+   "min": 0,
+   "max": 1000,
+   "unit": "km/h",
+   "sources": [
+    "message_map.xlsx@211570f row 20",
+    "bridges/someip mapping.json@70cdbf8 someip_to_zenoh[0]",
+    "bridges/carla signals_config.json@047ab31 signals.adas_cc_target_speed_sts"
+   ],
+   "zenoh": {
+    "key": "adas/cruise_control/target_speed"
+   },
+   "someip": {
+    "service": 3000,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30600
+   },
+   "bridge_routes": [
+    {
+     "direction": "someip_to_zenoh",
+     "service": 3000,
+     "instance": 1,
+     "eventgroup": 1,
+     "event": 30600,
+     "major": 1,
+     "someip_type": "float32",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ],
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "adas_throttle_req",
+   "provider": "ADAS S-CORE",
+   "consumers": [
+    "VCU"
+   ],
+   "description": "Throttle request from Cruise Control to be applied in the vehicle",
+   "type": "float32",
+   "min": -3,
+   "max": 2,
+   "unit": "m/s2",
+   "sources": [
+    "message_map.xlsx@211570f row 21"
+   ],
+   "zenoh": {
+    "key": "adas/cruise_control/throttle_req"
+   },
+   "someip": {
+    "service": 3000,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30601
+   },
+   "can": {
+    "id": "0x1F1",
+    "bytes": "1-2",
+    "bits": "ALL",
+    "raw_type": "UINT16",
+    "resolution": 1.526e-05
+   }
+  },
+  {
+   "name": "bcm_reverse_lights_cmd",
+   "provider": "BCM",
+   "consumers": [
+    "Virtual Vehicle"
+   ],
+   "description": "Brake lights activation command",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 22",
+    "bridges/carla signals_config.json@047ab31 signals.bcm_reverse_lights_cmd"
+   ],
+   "zenoh": {
+    "key": "vehicle/lights/reverse_lights_cmd"
+   },
+   "can": {
+    "id": "0x1F4",
+    "bytes": "0",
+    "bits": "0",
+    "raw_type": "Boolean",
+    "resolution": 1
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "bcm_brake_lights_cmd",
+   "provider": "BCM",
+   "consumers": [
+    "Virtual Vehicle"
+   ],
+   "description": "Brake lights activation command",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "sources": [
+    "message_map.xlsx@211570f row 23",
+    "bridges/carla signals_config.json@047ab31 signals.bcm_brake_lights_cmd"
+   ],
+   "zenoh": {
+    "key": "vehicle/lights/brake_lights_cmd"
+   },
+   "can": {
+    "id": "0x1F4",
+    "bytes": "0",
+    "bits": "1",
+    "raw_type": "Boolean",
+    "resolution": 1
+   },
+   "carla_bridge": "consumes"
+  },
+  {
+   "name": "adas_near_obstacle_level",
+   "provider": "ADAS Radar Fusion",
+   "consumers": [
+    "AAOS"
+   ],
+   "description": "Nearest obstacle distance level ranging from 0 to , where 0=no obstacle, 1=<30 m, 2=<15 m, 3=<5 m",
+   "type": "float32",
+   "min": 0,
+   "max": 3,
+   "unit": "scalar",
+   "sources": [
+    "message_map.xlsx@211570f row 24",
+    "bridges/someip mapping.json@70cdbf8 someip_to_zenoh[3]",
+    "bridges/carla signals_config.json@047ab31 signals.adas_near_obstacle_level"
+   ],
+   "zenoh": {
+    "key": "adas/radar_fusion/near_obstacle_level"
+   },
+   "someip": {
+    "service": 3000,
+    "instance": 1,
+    "eventgroup": 1,
+    "event": 30602
+   },
+   "bridge_routes": [
+    {
+     "direction": "someip_to_zenoh",
+     "service": 3001,
+     "instance": 1,
+     "eventgroup": 1,
+     "event": 63370,
+     "someip_type": "uint8",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ],
+   "carla_bridge": "provides"
+  },
+  {
+   "name": "thruttle_req",
+   "provider": null,
+   "consumers": [],
+   "zenoh": {
+    "key": "adas/cruise_control/thruttle_req"
+   },
+   "sources": [
+    "bridges/someip mapping.json@70cdbf8 someip_to_zenoh[1]"
+   ],
+   "bridge_routes": [
+    {
+     "direction": "someip_to_zenoh",
+     "service": 3000,
+     "instance": 1,
+     "eventgroup": 1,
+     "event": 30601,
+     "major": 1,
+     "someip_type": "float32",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ]
+  },
+  {
+   "name": "cancel_req",
+   "provider": null,
+   "consumers": [],
+   "zenoh": {
+    "key": "adas/cruise_control/cancel_req"
+   },
+   "sources": [
+    "bridges/someip mapping.json@70cdbf8 someip_to_zenoh[2]"
+   ],
+   "bridge_routes": [
+    {
+     "direction": "someip_to_zenoh",
+     "service": 3000,
+     "instance": 1,
+     "eventgroup": 1,
+     "event": 30603,
+     "major": 1,
+     "someip_type": "bool",
+     "zenoh_type": "string",
+     "byte_order": "native"
+    }
+   ]
+  },
+  {
+   "name": "fault_speed_publish_inhibit",
+   "provider": null,
+   "consumers": [],
+   "zenoh": {
+    "key": "vehicle/control/speed_publish_inhibit"
+   },
+   "sources": [
+    "bridges/carla signals_config.json@047ab31 signals.fault_speed_publish_inhibit"
+   ],
+   "carla_bridge": "consumes",
+   "type": "boolean",
+   "min": 0,
+   "max": 1,
+   "unit": "N/A",
+   "description": "Fault simulation: when true, the virtual vehicle stops publishing vehicle/status/velocity_status (used by the S-Core vECU DTC speed-signal-missing test)"
+  }
+ ],
+ "used_ids": {
+  "someip_services": {
+   "3000": {
+    "events": [
+     30600,
+     30601,
+     30602,
+     30603
+    ],
+    "eventgroups": [
+     1
+    ]
+   },
+   "3001": {
+    "events": [
+     63370
+    ],
+    "eventgroups": [
+     1
+    ]
+   },
+   "4660": {
+    "events": [
+     30500,
+     30501,
+     30502,
+     30503,
+     30504,
+     30505,
+     63272
+    ],
+    "eventgroups": [
+     1,
+     30500,
+     30501,
+     30502,
+     30503,
+     30504
+    ]
+   }
+  },
+  "can_ids": [
+   "0x1f0",
+   "0x1f1",
+   "0x1f2",
+   "0x1f3",
+   "0x1f4"
+  ],
+  "zenoh_keys": [
+   "adas/cruise_control/cancel_req",
+   "adas/cruise_control/target_speed",
+   "adas/cruise_control/throttle_req",
+   "adas/cruise_control/thruttle_req",
+   "adas/radar_fusion/near_obstacle_level",
+   "adas/radar_sensor/near_obstacle_distance",
+   "vcu/control/autopilot_engage_sts",
+   "vcu/control/brake_cmd",
+   "vcu/control/brake_sts",
+   "vcu/control/cc_engage_sts",
+   "vcu/control/reverse_sts",
+   "vcu/control/throttle_cmd",
+   "vehicle/command/acc_pedal_sts",
+   "vehicle/command/brake_pedal_sts",
+   "vehicle/command/steer_sts",
+   "vehicle/control/autopilot_engage_req",
+   "vehicle/control/cc_engage_req",
+   "vehicle/control/delta_speed",
+   "vehicle/control/reverse_req",
+   "vehicle/control/speed_publish_inhibit",
+   "vehicle/lights/brake_lights_cmd",
+   "vehicle/lights/reverse_lights_cmd",
+   "vehicle/status/clock_status",
+   "vehicle/status/velocity_status"
+  ]
+ },
+ "free_ids": {
+  "next_event_id": {
+   "3000": 30604,
+   "3001": 63371,
+   "4660": 63273
+  },
+  "next_can_id": "0x1f5"
+ },
+ "issues": [
+  "vehicle/status/clock_status: eventgroup 1 in message_map vs 30500 in mapping.json",
+  "vehicle/status/velocity_status: eventgroup 1 in message_map vs 30501 in mapping.json",
+  "vehicle/control/delta_speed: eventgroup 1 in message_map vs 30502 in mapping.json",
+  "vcu/control/cc_engage_sts: eventgroup 1 in message_map vs 30503 in mapping.json",
+  "adas/radar_sensor/near_obstacle_distance: message_map says service 4660 event 30504, the bridge routes service 4660 event 63272 (the bridge is what runs)",
+  "adas/radar_sensor/near_obstacle_distance: eventgroup 1 in message_map vs 30504 in mapping.json",
+  "adas/cruise_control/thruttle_req: routed by the SOME/IP bridge but not in message_map.xlsx",
+  "adas/cruise_control/cancel_req: routed by the SOME/IP bridge but not in message_map.xlsx",
+  "adas/radar_fusion/near_obstacle_level: message_map says service 3000 event 30602, the bridge routes service 3001 event 63370 (the bridge is what runs)",
+  "fault_speed_publish_inhibit: in the CARLA bridge signals_config.json but not in message_map.xlsx"
+ ]
+}

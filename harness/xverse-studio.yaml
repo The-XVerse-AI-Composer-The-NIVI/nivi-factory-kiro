@@ -1,0 +1,21 @@
+# NIVI Factory v0.22: harness of the X-Verse Studio repo (team XV-STUDIO). Same schema as the other harness files.
+heavy: true             # v0.23.23: Phase B runs (check/integrate/sa/quality) take the host-wide heavy test slot, one at a time
+# The SW architect copies it per package and may add `--deselect <test id>` for an upstream test that already fails at
+# the baseline (record the reason in the package's harness comment), so the baseline stays meaningful.
+repo: xverse-studio
+team: XV-STUDIO
+language: python3
+image: xverse-studio-harness
+build:
+  context: .
+  dockerfile: ${NIVI_HOME}/harness/docker/xverse-studio.Dockerfile
+test:
+  # offline contract + integration suites (live/native suites need an enrolled host: they belong to the Studio run)
+  # v0.23.17: 4 workers (pytest-xdist in the factory image; trial 2026-11-12: same result as serial, 10-13 min vs 54)
+  cmd: cd /home/source/xverse-studio && XD=$(.venv/bin/python -c 'import xdist' 2>/dev/null && echo '-n 4 --dist loadfile'); uv run --frozen --offline pytest -q $XD -p no:cacheprovider --junitxml=/out/junit.xml tests/contract tests/integration
+test_paths:
+  - tests/
+source_paths:
+  - services/studio-api/src/
+static:
+  kind: none

@@ -1,0 +1,11 @@
+# REQ-002 A4f decisions (autonomous policy: recommended option for every proposal, 2026-11-11)
+- #1 One 0x0BB8 offer: ACCEPT recommended. The Studio provider refuses the "Autoverse with HPC" start when another 0x0BB8 offer is seen on xverse-someip (e.g. score-adas .3), when more than one bridge-e2e or a radar ECU runs, or while the Pi 172.31.42.22 answers. No auto-stop of the user's stack.
+- #2 CAPI QNX twin / Pi offer 0x0BB9: ACCEPT (covered by #1 refusal rule).
+- #3 OP-20 SOME/IP ID sets: ACCEPT. Studio IDs stay inside the card; hpc does not exercise SIG-05/SIG-08; choosing one ID set is deferred to the AEB / radar-fusion CRs.
+- #4 hpc writes only `thruttle_req`: ACCEPT.
+- #5 Arbitration: ACCEPT. VCU sole throttle/brake writer; for the AEB CR: AEB brake > driver pedal > CC (recorded, not built now).
+- #6 AEB absent on the hpc card: ACCEPT; card description says so.
+- #7 Runtime fixes stay on factory nivi/* branches; autoverse-platform byte-identical; REQ-001 AEB must be retested at 20 ticks before it adopts fix 4; nothing offered to the teammate before the PO says so: ACCEPT.
+- #8 Clock unit: ACCEPT (OP-17, confirm on first golden trace).
+- #9 CPU/RAM limits TBD from the first bench: ACCEPT (author's call).
+- #10 HMI: ACCEPT; priority AEB warning > radar level > CC target recorded for the CRs.

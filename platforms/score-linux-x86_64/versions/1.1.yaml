@@ -1,0 +1,25 @@
+version: '1.1'
+status: candidate
+created: '2026-11-10T13:18:03+00:00'
+from: '1.0'
+by_request: REQ-001
+feature: aeb
+image_tag: xverse-platform/score-linux-x86_64:1.1
+refs: {}
+changes:
+- sys:
+  - SYS-51
+  - SYS-52
+  - SYS-53
+  - SYS-70
+  - SYS-92
+  packages:
+    score-adas/sw-xverse-platform/sw-xverse-platform-communication/SCORE-COM:
+    - gatewayd-someipd
+    - mw-com-config
+    - runtime-image
+    score-adas/sw-xverse-platform/sw-xverse-platform-lifecycle/SCORE-LCM:
+    - runtime-image
+certification:
+  status: not run
+consumers: []

@@ -1,0 +1,97 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Component
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: driver
+  version: 1.1.0
+  description: Operator controls
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  capabilities:
+  - autoverse-driver
+  interfaces:
+  - id: driver-throttle
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-brake
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-steering
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-cruise
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: driver-reverse
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: driver-speed-change
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vehicle-speed
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vcu-cruise-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vcu-throttle
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: vcu-brake
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: cruise-target
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vcu-reverse-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vcu-brake-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vehicle-clock-seconds
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: s
+    compatibility: exact
+  - id: driver-speed-inhibit
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  endpoints: []
+  parameters: []

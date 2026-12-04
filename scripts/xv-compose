@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""NIVI Factory v0.17 (PR-003): the live X-Verse as the virtual ECU bench.
+
+A `docker compose` stand-in for the teams' ECU bench tests (`*/container/*` ITCs). The tests are written against the
+compose service names of the contract (`score-adas`, `bridge-e2e`, …); this shim maps them to the containers of the
+PO's running X-Verse stack (`config.yaml liverun.bench_services`) and runs the docker command.
+
+  COMPOSE="xv-compose"  (set by `phaseb.py ecu-bench`; the map comes from XV_BENCH_MAP, a JSON {service: container})
+
+Allowed always (read-only): logs [--no-color] [-t|--timestamps] [--since X] [--tail N] SVC… · exec [-T] SVC CMD… ·
+  ps · cp SVC:PATH DEST · top SVC
+Lifecycle (restart / stop / start / kill / pause / unpause SVC): only with XV_ALLOW_LIFECYCLE=1 (the PO's OK: it
+  touches their running stack); otherwise exit 3.
+Never: up / down / build / rm / pull / push (exit 4). An unmapped service exits 5 ("not on the live bench").
+Every call is appended to XV_BENCH_LOG when set.
+v0.19 twin mode (XV_TWIN_PROJECT=xvb-<feature>, XV_TWIN_COMPOSE=<file>): everything goes to `docker compose` of the
+factory's isolated twin (scripts/xvtwin.py): lifecycle and throw-away containers are allowed there."""
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+
+LIFECYCLE = {"restart", "stop", "start", "kill", "pause", "unpause"}
+NEVER = {"up", "down", "build", "rm", "pull", "push", "create", "run"}
+
+
+def die(code, msg):
+    print(f"xv-compose: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def _epoch(rfc):
+    """Epoch of an RFC 3339 UTC time as docker prints it (nanoseconds cut to microseconds)."""
+    try:
+        return datetime.strptime(rfc[:26].rstrip("Z"), "%Y-%m-%dT%H:%M:%S.%f").replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        try:
+            return datetime.strptime(rfc[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+        except ValueError:
+            return None
+
+
+def _ts(line):
+    """Epoch of a `docker logs -t` line or None."""
+    return _epoch(line[:30])
+
+
+def _cutoff(since, ctr_name):
+    """--since as epoch: Ns/Nm/Nh or an RFC 3339 time; without --since: XV_SINCE, else the container's start."""
+    now = datetime.now(timezone.utc).timestamp()
+    if since:
+        m = {"s": 1, "m": 60, "h": 3600}
+        if since[-1] in m and since[:-1].replace(".", "", 1).isdigit():
+            return now - float(since[:-1]) * m[since[-1]]
+        return _epoch(since) or now - 60
+    st = os.environ.get("XV_SINCE") or subprocess.run(
+        ["docker", "inspect", "-f", "{{.State.StartedAt}}", ctr_name], capture_output=True, text=True).stdout.strip()
+    return _epoch(st) or now - 60
+
+
+def live_logs(ctr_name, svc, with_ts, since, tail, note):
+    """v0.17: `docker logs --since` scans the whole json-file log (the bridge's grows ~1800 lines/s since its creation),
+    so read from the end with --tail in growing chunks until the cutoff, capped by XV_LOG_MAX_LINES (default 2 M).
+    A capped read is marked TRUNCATED in the bench log: the test's verdict is then NOT RUN, not FAIL."""
+    if tail and not since:
+        p = subprocess.run(["docker", "logs", "-t" if with_ts else "--details", "--tail", tail, ctr_name],
+                           capture_output=True, text=True, errors="replace")
+        sys.stdout.write(p.stdout + p.stderr)
+        return p.returncode
+    cut = _cutoff(since, ctr_name)
+    cap = int(os.environ.get("XV_LOG_MAX_LINES", "2000000"))
+    n = 50000
+    while True:
+        p = subprocess.run(["docker", "logs", "-t", "--tail", str(n), ctr_name], capture_output=True, text=True,
+                           errors="replace")
+        lines = (p.stdout + p.stderr).splitlines()       # docker logs: stdout and stderr streams of the container
+        lines.sort(key=lambda ln: ln[:30])
+        first = next((t for t in (_ts(ln) for ln in lines) if t), None)
+        if len(lines) < n or first is None or first <= cut:
+            break
+        if n >= cap:
+            note(f"TRUNCATED {svc}: log window of {cap} lines does not reach back to the cutoff")
+            break
+        n = min(n * 4, cap)
+    out = []
+    for ln in lines:
+        t = _ts(ln)
+        if t is None or t >= cut:
+            out.append(ln if with_ts else ln.split(" ", 1)[-1])
+    sys.stdout.write("\n".join(out) + ("\n" if out else ""))
+    return 0
+
+
+def twin(argv):
+    """v0.19 twin mode (XV_TWIN_PROJECT / XV_TWIN_COMPOSE, set by xvtwin.py env): the factory's isolated twin is a
+    real compose project with the contract's service names, so every command (lifecycle, `run` throw-away containers)
+    goes to `docker compose` of that project. Refuses anything that is not an xvb-* twin."""
+    proj, f = os.environ["XV_TWIN_PROJECT"], os.environ.get("XV_TWIN_COMPOSE", "")
+    if not proj.startswith("xvb-") or not os.path.exists(f):
+        die(4, f"not a factory twin: project {proj!r}, compose {f!r}")
+    while argv and argv[0] in ("-p", "-f", "--project-name", "--file"):
+        argv = argv[2:]
+    if argv and argv[0] in ("build", "push", "pull"):
+        die(4, f"`{argv[0]}` is not allowed on the twin (images are never built or pushed here)")
+    log = os.environ.get("XV_BENCH_LOG")
+    if log:
+        with open(log, "a") as fh:
+            fh.write(f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} [twin {proj}] {' '.join(argv)}\n")
+    sys.exit(subprocess.run(["docker", "compose", "-p", proj, "-f", f, *argv]).returncode)
+
+
+def main(argv):
+    if os.environ.get("XV_TWIN_PROJECT"):
+        twin(argv)
+    mp = json.loads(os.environ.get("XV_BENCH_MAP") or "{}")
+    log = os.environ.get("XV_BENCH_LOG")
+    if log:
+        with open(log, "a") as f:
+            f.write(f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} {' '.join(argv)}\n")
+    while argv and argv[0].startswith("-"):          # tolerate leading compose options (-p X, -f Y)
+        argv = argv[2:] if argv[0] in ("-p", "-f", "--project-name", "--file") else argv[1:]
+    if not argv:
+        die(2, "no command")
+    cmd, rest = argv[0], argv[1:]
+
+    def note(msg):
+        for f in filter(None, (log, os.environ.get("XV_TEST_LOG"))):
+            with open(f, "a") as fh:
+                fh.write(f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} {msg}\n")
+
+    def ctr(svc):
+        if svc not in mp:
+            note(f"NOT-ON-BENCH {svc}")
+            die(5, f"service {svc} is not on the live bench (known: {', '.join(sorted(mp))})")
+        return mp[svc]
+
+    if cmd in NEVER:
+        die(4, f"`{cmd}` is not allowed on the live X-Verse bench (the PO starts and builds the stack)")
+    if cmd == "logs":
+        opts_t, since, tail, svcs, i = False, None, None, [], 0
+        while i < len(rest):
+            a = rest[i]
+            if a == "--since":
+                since, i = rest[i + 1], i + 2
+                continue
+            if a in ("--tail", "-n"):
+                tail, i = rest[i + 1], i + 2
+                continue
+            if a in ("-t", "--timestamps"):
+                opts_t = True
+            elif a not in ("--no-color", "-f", "--follow", "--no-log-prefix"):
+                svcs.append(a)
+            i += 1
+        rc = 0
+        for sv in svcs:
+            rc |= live_logs(ctr(sv), sv, opts_t, since, tail, note)
+        sys.exit(rc)
+    if cmd == "exec":
+        while rest and rest[0].startswith("-"):
+            rest = rest[2:] if rest[0] in ("-u", "--user", "-w", "--workdir", "-e", "--env") else rest[1:]
+        if not rest:
+            die(2, "exec: no service")
+        sys.exit(subprocess.run(["docker", "exec", "-i", ctr(rest[0]), *rest[1:]]).returncode)
+    if cmd == "ps" and "-q" in rest:               # container id of a service (`ps [--status S] -q SVC`)
+        status, svcs, i = None, [], 0
+        while i < len(rest):
+            if rest[i] in ("--status", "--filter", "--format"):
+                status = rest[i + 1] if rest[i] == "--status" else status
+                i += 2
+                continue
+            if not rest[i].startswith("-"):
+                svcs.append(rest[i])
+            i += 1
+        for sv in svcs:
+            st = subprocess.run(["docker", "inspect", "-f", "{{.Id}} {{.State.Status}}", ctr(sv)], capture_output=True,
+                                text=True).stdout.split()
+            if st and (status is None or st[1:2] == [status]):
+                print(st[0])
+        sys.exit(0)
+    if cmd == "ps":
+        names = set(subprocess.run(["docker", "ps", "--format", "{{.Names}}"], capture_output=True,
+                                   text=True).stdout.split())
+        for s, c in sorted(mp.items()):
+            print(f"{s}\t{c}\t{'running' if c in names else 'not running'}")
+        sys.exit(0)
+    if cmd == "top":
+        sys.exit(subprocess.run(["docker", "top", ctr(rest[0])]).returncode)
+    if cmd == "cp":
+        args = [(f"{ctr(a.split(':', 1)[0])}:{a.split(':', 1)[1]}" if ":" in a and not a.startswith("/") else a)
+                for a in rest]
+        sys.exit(subprocess.run(["docker", "cp", *args]).returncode)
+    if cmd in LIFECYCLE:
+        # 2026-11-10 incident: run_autoverse.py supervises its containers every 5 s and stops the WHOLE stack (CARLA
+        # included) when one is not Running; a stop/restart of an ECU container under it tears the X-Verse down.
+        if subprocess.run(["pgrep", "-f", "run_autoverse.py"], capture_output=True).returncode == 0 \
+                and os.environ.get("XV_SUPERVISOR_OK") != "1":
+            note(f"LIFECYCLE-BLOCKED {cmd}: run_autoverse.py supervises the stack")
+            die(3, f"`{cmd}` is blocked: run_autoverse.py supervises the stack and would stop all of X-Verse "
+                   "(it checks every 5 s); lifecycle tests need a stack without that supervisor")
+        if os.environ.get("XV_ALLOW_LIFECYCLE") != "1":
+            die(3, f"`{cmd}` touches the PO's running stack: needs the PO's OK (phaseb.py ecu-bench --lifecycle)")
+        opts, svcs, i = [], [], 0
+        while i < len(rest):
+            if rest[i] in ("-t", "--timeout", "--time", "-s", "--signal"):
+                opts += ["-t" if rest[i] in ("--time", "--timeout") else rest[i], rest[i + 1]]
+                i += 2
+                continue
+            if not rest[i].startswith("-"):
+                svcs.append(rest[i])
+            i += 1
+        sys.exit(subprocess.run(["docker", cmd, *opts, *[ctr(sv) for sv in svcs]]).returncode)
+    die(2, f"unsupported command `{cmd}`")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except BrokenPipeError:                            # a reader closed early (e.g. `| head`): not an error
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(0)

@@ -1,0 +1,695 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: System
+metadata:
+  namespace: org.xverse.studio.autoverse
+  name: autoverse-demo
+  version: 1.1.0
+  description: The complete Autoverse demo with an explicitly selected operator 
+    input surface.
+  provenance:
+    source: urn:xverse:studio:autoverse:platform:1.0
+    revision: 1.0.0
+    maturity: prototype
+    limitations:
+    - Requires an explicitly enrolled Linux simulation installation and native 
+      bridge.
+    - Native FIFO receipt, external publication and vehicle effects are 
+      distinct; simulation time is unmapped.
+spec:
+  nodes:
+  - id: carla-node
+    roles:
+    - Vehicle
+  - id: vcu-node
+    roles:
+    - Vehicle control unit
+  - id: someip-bridge-node
+    roles:
+    - Communication bridge
+  - id: score-node
+    roles:
+    - Cruise controller
+  - id: android-node
+    roles:
+    - Digital cluster
+  - id: driver-node
+    roles:
+    - Operator controls
+  componentInstances:
+  - id: score
+    componentRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: Component
+      namespace: org.xverse.studio.autoverse
+      name: score
+    nodeId: score-node
+  - id: android
+    componentRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: Component
+      namespace: org.xverse.studio.autoverse
+      name: android
+    nodeId: android-node
+  - id: driver
+    componentRef:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: Component
+      namespace: org.xverse.studio.autoverse
+      name: driver
+    nodeId: driver-node
+  devices:
+  - id: carla
+    capabilities:
+    - autoverse-carla
+    supportedRealizationClasses:
+    - simulated
+    nodeId: carla-node
+  - id: vcu
+    capabilities:
+    - autoverse-vcu
+    supportedRealizationClasses:
+    - virtual
+    nodeId: vcu-node
+  - id: someip-bridge
+    capabilities:
+    - autoverse-someip-bridge
+    supportedRealizationClasses:
+    - virtual
+    nodeId: someip-bridge-node
+  interfaces:
+  - id: driver-throttle
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-brake
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-steering
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-cruise
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: driver-reverse
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: driver-speed-change
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vehicle-speed
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vcu-cruise-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vcu-throttle
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: vcu-brake
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: cruise-input
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: cruise-output
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: cruise-throttle
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: cruise-target
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: vcu-reverse-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vcu-brake-status
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: vehicle-clock-seconds
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: s
+    compatibility: exact
+  - id: controller-clock-milliseconds
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: ms
+    compatibility: exact
+  - id: controller-cruise-engagement
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  - id: controller-speed-increment
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: controller-target-output
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: km/h
+    compatibility: exact
+  - id: radar-distance
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: m
+    compatibility: exact
+  - id: controller-radar-distance
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-number:v1
+    unitSemantics: m
+    compatibility: exact
+  - id: controller-obstacle-level
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-integer:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: obstacle-level
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-integer:v1
+    unitSemantics: scalar
+    compatibility: exact
+  - id: driver-speed-inhibit
+    direction: bidirectional
+    payloadSchema: urn:xverse:autoverse:wire-utf8-boolean:v1
+    unitSemantics: N/A
+    compatibility: exact
+  endpoints:
+  - id: driver-throttle-out
+    ownerId: driver
+    interfaceId: driver-throttle
+    direction: output
+  - id: driver-throttle-vcu-in
+    ownerId: vcu
+    interfaceId: driver-throttle
+    direction: input
+  - id: driver-brake-out
+    ownerId: driver
+    interfaceId: driver-brake
+    direction: output
+  - id: driver-brake-vcu-in
+    ownerId: vcu
+    interfaceId: driver-brake
+    direction: input
+  - id: driver-steering-out
+    ownerId: driver
+    interfaceId: driver-steering
+    direction: output
+  - id: driver-steering-carla-in
+    ownerId: carla
+    interfaceId: driver-steering
+    direction: input
+  - id: driver-cruise-out
+    ownerId: driver
+    interfaceId: driver-cruise
+    direction: output
+  - id: driver-cruise-vcu-in
+    ownerId: vcu
+    interfaceId: driver-cruise
+    direction: input
+  - id: driver-reverse-out
+    ownerId: driver
+    interfaceId: driver-reverse
+    direction: output
+  - id: driver-reverse-vcu-in
+    ownerId: vcu
+    interfaceId: driver-reverse
+    direction: input
+  - id: driver-speed-change-out
+    ownerId: driver
+    interfaceId: driver-speed-change
+    direction: output
+  - id: driver-speed-change-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: driver-speed-change
+    direction: input
+  - id: vehicle-speed-out
+    ownerId: carla
+    interfaceId: vehicle-speed
+    direction: output
+  - id: vehicle-speed-vcu-in
+    ownerId: vcu
+    interfaceId: vehicle-speed
+    direction: input
+  - id: vehicle-speed-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: vehicle-speed
+    direction: input
+  - id: vehicle-speed-android-in
+    ownerId: android
+    interfaceId: vehicle-speed
+    direction: input
+  - id: vehicle-speed-driver-in
+    ownerId: driver
+    interfaceId: vehicle-speed
+    direction: input
+  - id: vcu-cruise-status-out
+    ownerId: vcu
+    interfaceId: vcu-cruise-status
+    direction: output
+  - id: vcu-cruise-status-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: vcu-cruise-status
+    direction: input
+  - id: vcu-cruise-status-carla-in
+    ownerId: carla
+    interfaceId: vcu-cruise-status
+    direction: input
+  - id: vcu-cruise-status-android-in
+    ownerId: android
+    interfaceId: vcu-cruise-status
+    direction: input
+  - id: vcu-cruise-status-driver-in
+    ownerId: driver
+    interfaceId: vcu-cruise-status
+    direction: input
+  - id: vcu-throttle-out
+    ownerId: vcu
+    interfaceId: vcu-throttle
+    direction: output
+  - id: vcu-throttle-carla-in
+    ownerId: carla
+    interfaceId: vcu-throttle
+    direction: input
+  - id: vcu-throttle-driver-in
+    ownerId: driver
+    interfaceId: vcu-throttle
+    direction: input
+  - id: vcu-brake-out
+    ownerId: vcu
+    interfaceId: vcu-brake
+    direction: output
+  - id: vcu-brake-carla-in
+    ownerId: carla
+    interfaceId: vcu-brake
+    direction: input
+  - id: vcu-brake-driver-in
+    ownerId: driver
+    interfaceId: vcu-brake
+    direction: input
+  - id: cruise-input-out
+    ownerId: someip-bridge
+    interfaceId: cruise-input
+    direction: output
+  - id: cruise-input-score-in
+    ownerId: score
+    interfaceId: cruise-input
+    direction: input
+  - id: cruise-output-out
+    ownerId: score
+    interfaceId: cruise-output
+    direction: output
+  - id: cruise-output-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: cruise-output
+    direction: input
+  - id: cruise-throttle-out
+    ownerId: someip-bridge
+    interfaceId: cruise-throttle
+    direction: output
+  - id: cruise-throttle-vcu-in
+    ownerId: vcu
+    interfaceId: cruise-throttle
+    direction: input
+  - id: cruise-target-out
+    ownerId: someip-bridge
+    interfaceId: cruise-target
+    direction: output
+  - id: cruise-target-carla-in
+    ownerId: carla
+    interfaceId: cruise-target
+    direction: input
+  - id: cruise-target-android-in
+    ownerId: android
+    interfaceId: cruise-target
+    direction: input
+  - id: cruise-target-driver-in
+    ownerId: driver
+    interfaceId: cruise-target
+    direction: input
+  - id: vcu-reverse-status-out
+    ownerId: vcu
+    interfaceId: vcu-reverse-status
+    direction: output
+  - id: vcu-reverse-status-carla-in
+    ownerId: carla
+    interfaceId: vcu-reverse-status
+    direction: input
+  - id: vcu-reverse-status-android-in
+    ownerId: android
+    interfaceId: vcu-reverse-status
+    direction: input
+  - id: vcu-reverse-status-driver-in
+    ownerId: driver
+    interfaceId: vcu-reverse-status
+    direction: input
+  - id: vcu-brake-status-out
+    ownerId: vcu
+    interfaceId: vcu-brake-status
+    direction: output
+  - id: vcu-brake-status-carla-in
+    ownerId: carla
+    interfaceId: vcu-brake-status
+    direction: input
+  - id: vcu-brake-status-android-in
+    ownerId: android
+    interfaceId: vcu-brake-status
+    direction: input
+  - id: vcu-brake-status-driver-in
+    ownerId: driver
+    interfaceId: vcu-brake-status
+    direction: input
+  - id: vehicle-clock-seconds-out
+    ownerId: carla
+    interfaceId: vehicle-clock-seconds
+    direction: output
+  - id: vehicle-clock-seconds-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: vehicle-clock-seconds
+    direction: input
+  - id: vehicle-clock-seconds-driver-in
+    ownerId: driver
+    interfaceId: vehicle-clock-seconds
+    direction: input
+  - id: controller-clock-milliseconds-out
+    ownerId: someip-bridge
+    interfaceId: controller-clock-milliseconds
+    direction: output
+  - id: controller-clock-milliseconds-score-in
+    ownerId: score
+    interfaceId: controller-clock-milliseconds
+    direction: input
+  - id: controller-cruise-engagement-out
+    ownerId: someip-bridge
+    interfaceId: controller-cruise-engagement
+    direction: output
+  - id: controller-cruise-engagement-score-in
+    ownerId: score
+    interfaceId: controller-cruise-engagement
+    direction: input
+  - id: controller-speed-increment-out
+    ownerId: someip-bridge
+    interfaceId: controller-speed-increment
+    direction: output
+  - id: controller-speed-increment-score-in
+    ownerId: score
+    interfaceId: controller-speed-increment
+    direction: input
+  - id: controller-target-output-out
+    ownerId: score
+    interfaceId: controller-target-output
+    direction: output
+  - id: controller-target-output-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: controller-target-output
+    direction: input
+  - id: radar-distance-out
+    ownerId: carla
+    interfaceId: radar-distance
+    direction: output
+  - id: radar-distance-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: radar-distance
+    direction: input
+  - id: controller-radar-distance-out
+    ownerId: someip-bridge
+    interfaceId: controller-radar-distance
+    direction: output
+  - id: controller-radar-distance-score-in
+    ownerId: score
+    interfaceId: controller-radar-distance
+    direction: input
+  - id: controller-obstacle-level-out
+    ownerId: score
+    interfaceId: controller-obstacle-level
+    direction: output
+  - id: controller-obstacle-level-someip-bridge-in
+    ownerId: someip-bridge
+    interfaceId: controller-obstacle-level
+    direction: input
+  - id: obstacle-level-out
+    ownerId: someip-bridge
+    interfaceId: obstacle-level
+    direction: output
+  - id: obstacle-level-carla-in
+    ownerId: carla
+    interfaceId: obstacle-level
+    direction: input
+  - id: obstacle-level-android-in
+    ownerId: android
+    interfaceId: obstacle-level
+    direction: input
+  - id: driver-speed-inhibit-out
+    ownerId: driver
+    interfaceId: driver-speed-inhibit
+    direction: output
+  - id: driver-speed-inhibit-carla-in
+    ownerId: carla
+    interfaceId: driver-speed-inhibit
+    direction: input
+  flows:
+  - id: driver-throttle-flow
+    sourceEndpointId: driver-throttle-out
+    destinationEndpointIds:
+    - driver-throttle-vcu-in
+    interfaceId: driver-throttle
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: driver-brake-flow
+    sourceEndpointId: driver-brake-out
+    destinationEndpointIds:
+    - driver-brake-vcu-in
+    interfaceId: driver-brake
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: driver-steering-flow
+    sourceEndpointId: driver-steering-out
+    destinationEndpointIds:
+    - driver-steering-carla-in
+    interfaceId: driver-steering
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: driver-cruise-flow
+    sourceEndpointId: driver-cruise-out
+    destinationEndpointIds:
+    - driver-cruise-vcu-in
+    interfaceId: driver-cruise
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: driver-reverse-flow
+    sourceEndpointId: driver-reverse-out
+    destinationEndpointIds:
+    - driver-reverse-vcu-in
+    interfaceId: driver-reverse
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: driver-speed-change-flow
+    sourceEndpointId: driver-speed-change-out
+    destinationEndpointIds:
+    - driver-speed-change-someip-bridge-in
+    interfaceId: driver-speed-change
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vehicle-speed-flow
+    sourceEndpointId: vehicle-speed-out
+    destinationEndpointIds:
+    - vehicle-speed-vcu-in
+    - vehicle-speed-someip-bridge-in
+    - vehicle-speed-android-in
+    - vehicle-speed-driver-in
+    interfaceId: vehicle-speed
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vcu-cruise-status-flow
+    sourceEndpointId: vcu-cruise-status-out
+    destinationEndpointIds:
+    - vcu-cruise-status-someip-bridge-in
+    - vcu-cruise-status-carla-in
+    - vcu-cruise-status-android-in
+    - vcu-cruise-status-driver-in
+    interfaceId: vcu-cruise-status
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vcu-throttle-flow
+    sourceEndpointId: vcu-throttle-out
+    destinationEndpointIds:
+    - vcu-throttle-carla-in
+    - vcu-throttle-driver-in
+    interfaceId: vcu-throttle
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vcu-brake-flow
+    sourceEndpointId: vcu-brake-out
+    destinationEndpointIds:
+    - vcu-brake-carla-in
+    - vcu-brake-driver-in
+    interfaceId: vcu-brake
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: cruise-input-flow
+    sourceEndpointId: cruise-input-out
+    destinationEndpointIds:
+    - cruise-input-score-in
+    interfaceId: cruise-input
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: cruise-output-flow
+    sourceEndpointId: cruise-output-out
+    destinationEndpointIds:
+    - cruise-output-someip-bridge-in
+    interfaceId: cruise-output
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: cruise-throttle-flow
+    sourceEndpointId: cruise-throttle-out
+    destinationEndpointIds:
+    - cruise-throttle-vcu-in
+    interfaceId: cruise-throttle
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: cruise-target-flow
+    sourceEndpointId: cruise-target-out
+    destinationEndpointIds:
+    - cruise-target-carla-in
+    - cruise-target-android-in
+    - cruise-target-driver-in
+    interfaceId: cruise-target
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vcu-reverse-status-flow
+    sourceEndpointId: vcu-reverse-status-out
+    destinationEndpointIds:
+    - vcu-reverse-status-carla-in
+    - vcu-reverse-status-android-in
+    - vcu-reverse-status-driver-in
+    interfaceId: vcu-reverse-status
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vcu-brake-status-flow
+    sourceEndpointId: vcu-brake-status-out
+    destinationEndpointIds:
+    - vcu-brake-status-carla-in
+    - vcu-brake-status-android-in
+    - vcu-brake-status-driver-in
+    interfaceId: vcu-brake-status
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: vehicle-clock-seconds-flow
+    sourceEndpointId: vehicle-clock-seconds-out
+    destinationEndpointIds:
+    - vehicle-clock-seconds-someip-bridge-in
+    - vehicle-clock-seconds-driver-in
+    interfaceId: vehicle-clock-seconds
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: controller-clock-milliseconds-flow
+    sourceEndpointId: controller-clock-milliseconds-out
+    destinationEndpointIds:
+    - controller-clock-milliseconds-score-in
+    interfaceId: controller-clock-milliseconds
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: controller-cruise-engagement-flow
+    sourceEndpointId: controller-cruise-engagement-out
+    destinationEndpointIds:
+    - controller-cruise-engagement-score-in
+    interfaceId: controller-cruise-engagement
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: controller-speed-increment-flow
+    sourceEndpointId: controller-speed-increment-out
+    destinationEndpointIds:
+    - controller-speed-increment-score-in
+    interfaceId: controller-speed-increment
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: controller-target-output-flow
+    sourceEndpointId: controller-target-output-out
+    destinationEndpointIds:
+    - controller-target-output-someip-bridge-in
+    interfaceId: controller-target-output
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: radar-distance-flow
+    sourceEndpointId: radar-distance-out
+    destinationEndpointIds:
+    - radar-distance-someip-bridge-in
+    interfaceId: radar-distance
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: controller-radar-distance-flow
+    sourceEndpointId: controller-radar-distance-out
+    destinationEndpointIds:
+    - controller-radar-distance-score-in
+    interfaceId: controller-radar-distance
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: controller-obstacle-level-flow
+    sourceEndpointId: controller-obstacle-level-out
+    destinationEndpointIds:
+    - controller-obstacle-level-someip-bridge-in
+    interfaceId: controller-obstacle-level
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: obstacle-level-flow
+    sourceEndpointId: obstacle-level-out
+    destinationEndpointIds:
+    - obstacle-level-carla-in
+    - obstacle-level-android-in
+    interfaceId: obstacle-level
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  - id: driver-speed-inhibit-flow
+    sourceEndpointId: driver-speed-inhibit-out
+    destinationEndpointIds:
+    - driver-speed-inhibit-carla-in
+    interfaceId: driver-speed-inhibit
+    deliveryIntent: best-effort
+    timeDomainId: host-runtime
+  timeDomains:
+  - id: host-runtime
+    clockClass: monotonic
+    epoch: run-start
+    rate: '1'
+    monotonic: true
+  defaultTimeDomainId: host-runtime
+extensions:
+  io.xverse.studio.native-runtime:
+    version: '1.0'
+    kind: communication
+    providerId: autoverse.platform
+    contractRef: urn:xverse:studio:autoverse:platform:1.0
+    feedback: externally-managed-asynchronous-communication
