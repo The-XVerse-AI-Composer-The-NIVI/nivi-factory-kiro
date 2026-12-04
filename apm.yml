@@ -1,5 +1,5 @@
 name: nivi-factory
-version: 1.0.0
+version: 1.0.1
 description: >-
   The NIVI Factory, Kiro edition: an AI software factory for automotive features. One sentence from a product owner
   becomes an ASPICE-traceable use case (interview, requirements per ECU, signals, routes, executable acceptance

@@ -31,8 +31,8 @@ def install():
         shutil.copytree(EX / "specs" / "002-hpc", ws)
     rq = HOME / "requests" / REQ
     rq.mkdir(parents=True, exist_ok=True)
-    shutil.copy(EX / "requests" / "request.md", rq / "request.md")
-    st = (EX / "requests" / "state.yaml").read_text()
+    shutil.copy(EX / "request-REQ-002" / "request.md", rq / "request.md")
+    st = (EX / "request-REQ-002" / "state.yaml").read_text()
     (rq / "state.yaml").write_text("\n".join(f"workspace: {ws}" if ln.startswith("workspace:") else ln
                                              for ln in st.splitlines()) + "\n")
     return ws

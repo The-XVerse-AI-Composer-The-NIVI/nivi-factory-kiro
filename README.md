@@ -57,7 +57,7 @@ its own work is good enough.
 
 ```bash
 pip install apm-cli            # or: brew install apm · curl -sSL https://aka.ms/apm-unix | sh
-apm install The-XVerse-AI-Composer-The-NIVI/nivi-factory-kiro#v1.0.0 --target kiro
+apm install The-XVerse-AI-Composer-The-NIVI/nivi-factory-kiro#v1.0.1 --target kiro
 ```
 
 APM deploys the steering rule, agents and skills into your project's `.kiro/`. The factory's scripts stay in

@@ -106,6 +106,24 @@ class OfflineDemo(unittest.TestCase):
         self.assertIn("SPECSIM PASS", p.stdout)
         self.assertIn("RESULT: 6/6 checks passed", p.stdout)
 
+    def test_demo_passes_from_a_fresh_clone(self):
+        """What a judge gets: only committed files (catches a file that .gitignore keeps out of git)."""
+        if subprocess.run(["git", "rev-parse", "HEAD"], cwd=NIVI, capture_output=True).returncode:
+            self.skipTest("no commit yet")
+        with tempfile.TemporaryDirectory() as tmp:
+            clone = Path(tmp) / "nivi"
+            subprocess.run(["git", "clone", "-q", str(NIVI), str(clone)], check=True)
+            if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=NIVI).returncode:
+                subprocess.run(f"git -C {NIVI} diff HEAD --binary | git -C {clone} apply",
+                               shell=True, check=True)          # uncommitted edits, so the test checks this tree
+            for f in subprocess.run(["git", "ls-files", "-o", "--exclude-standard"], cwd=NIVI, capture_output=True,
+                                    text=True).stdout.splitlines():
+                (clone / f).parent.mkdir(parents=True, exist_ok=True)
+                (clone / f).write_bytes((NIVI / f).read_bytes())   # new files not yet committed
+            p = subprocess.run([sys.executable, clone / "scripts" / "nivi_demo.py"], capture_output=True, text=True,
+                               timeout=300)
+        self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
+
 
 if __name__ == "__main__":
     unittest.main()

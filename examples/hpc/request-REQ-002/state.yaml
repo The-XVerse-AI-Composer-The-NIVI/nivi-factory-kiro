@@ -1,0 +1,1105 @@
+id: REQ-002
+type: NEW
+feature: hpc
+title: 'HPC ECU: QNX 8.0 Hypervisor twin with S-CORE and cruise control (vNext Studio)'
+uc: UC-002
+created: '2026-11-11T18:52:21+00:00'
+state: baselined
+step: H2-approved
+workspace: nivi-work/hpc/specs/002-hpc
+approvals:
+- gate: H1
+  by: PO (AskUserQuestion 2026-11-11)
+  at: '2026-11-11T20:18:10+00:00'
+  baseline: BL-REQ-UC-002-v1.0
+  version: '1.0'
+- gate: H2
+  by: 'PO (H2 2026-11-15: approve, gaps recorded in 30-system-verification/h2-known-gaps.md)'
+  at: '2026-11-15T02:43:42+00:00'
+  baseline: BL-RC-UC-002-v1.0
+  version: '1.0'
+- gate: H1
+  by: PO (AskUserQuestion 2026-11-15, over budget recorded)
+  at: '2026-11-15T14:52:23+00:00'
+  baseline: BL-REQ-UC-002-v1.1
+  version: '1.1'
+- gate: H2
+  by: PO (conductor session, 2026-11-16)
+  at: '2026-11-16T15:11:00+00:00'
+  baseline: BL-RC-UC-002-v1.1
+  version: '1.1'
+history:
+- at: '2026-11-11T18:52:21+00:00'
+  state: intake
+  step: 0-triage
+  note: created
+- at: '2026-11-11T18:52:48+00:00'
+  state: intake
+  step: 0-triage
+  note: ''
+- at: '2026-11-11T18:52:49+00:00'
+  state: clarifying
+  step: A1-constitution
+  note: 'AUTO: triage NEW hpc; workspace created'
+- at: '2026-11-11T18:55:28+00:00'
+  state: clarifying
+  step: A2-interview
+  note: 'AUTO: interview closed; 12 STK; flow company (policy); round 1 not asked per PO ''don''t ask again'''
+- at: '2026-11-11T18:55:39+00:00'
+  state: specifying
+  step: A3-sys2
+  note: 'AUTO: uc-writer sys2 running'
+- at: '2026-11-11T19:04:01+00:00'
+  state: specifying
+  step: A4-sys3
+  note: 'AUTO: CHK-03/04 via §10 gateway SYS (no regression SYS for vcu/carla-sim/aaos); 20-tick fix lives in bridges/carla
+    (Studio-pinned) -> runtime-fixes WP spans xverse-studio + bridges/carla nivi branches, flagged for H1'
+- at: '2026-11-11T19:13:29+00:00'
+  state: specifying
+  step: A4-sys3
+  note: 'AUTO: A4 fix running (boundary SYS vcu/aaos verification-only; SIG-08 not offered 1:1; hpc catalogue entry added)'
+- at: '2026-11-11T19:16:17+00:00'
+  state: specifying
+  step: A4f-interaction
+  note: A4 done v0.3; A4f next
+- at: '2026-11-11T19:18:18+00:00'
+  state: specifying
+  step: A4f-interaction
+  note: 'AUTO: A4f recommended options accepted; uc-writer applying'
+- at: '2026-11-11T19:19:53+00:00'
+  state: specifying
+  step: A5-review
+  note: A4-relint pass; A5 round 1
+- at: '2026-11-11T19:24:22+00:00'
+  state: specifying
+  step: A5-review
+  note: r1 RETURN 6 major 9 minor; fix running
+- at: '2026-11-11T19:33:27+00:00'
+  state: specifying
+  step: A5-review
+  note: r1 fixed (v0.5, 70/70 KB); r2 delta review running
+- at: '2026-11-11T19:35:09+00:00'
+  state: specifying
+  step: A5-review
+  note: r2 RETURN 1 major 4 minor; fix running (UC at 70/70 KB)
+- at: '2026-11-11T19:37:23+00:00'
+  state: specifying
+  step: A5-review
+  note: r2 fixed v0.6; OP-29 closing; then r3
+- at: '2026-11-11T19:39:15+00:00'
+  state: specifying
+  step: A6-plan
+  note: A5 GO r3; minors being fixed in parallel; A6 plan
+- at: '2026-11-11T19:40:53+00:00'
+  state: specifying
+  step: A6s-spec-sim
+  note: A6 plan done, worktrees created; golden PASS
+- at: '2026-11-11T19:43:30+00:00'
+  state: specifying
+  step: A6s-spec-sim
+  note: UC v0.8; spec sim running
+- at: '2026-11-11T20:00:14+00:00'
+  state: specifying
+  step: A6s-spec-sim
+  note: 'PO: Fix on HPC (edge-applied delta); UC fix + spec-sim rerun'
+- at: '2026-11-11T20:10:55+00:00'
+  state: H1
+  step: A7-readiness
+  note: A6s 11/11 PASS (r2); A7 scripts
+- at: '2026-11-11T20:12:19+00:00'
+  state: H1
+  step: H1
+  note: A7 GO r1; trace v1 written; H1 pack to PO
+- at: '2026-11-11T20:18:10+00:00'
+  state: H1
+  step: H1
+  note: H1 approved by PO (AskUserQuestion 2026-11-11)
+- at: '2026-11-11T20:18:10+00:00'
+  state: building
+  step: B0-waiting-phase-B
+  note: H1 approved by PO; BL-REQ-UC-002-v1.0
+- at: '2026-11-11T20:18:16+00:00'
+  state: building
+  step: B0-prep
+  note: Phase B
+- at: '2026-11-11T20:18:17+00:00'
+  state: building
+  step: B2-architecture
+  note: Phase B
+- at: '2026-11-11T20:37:56+00:00'
+  state: building
+  step: B2-architecture
+  note: Phase B
+- at: '2026-11-11T20:38:42+00:00'
+  state: building
+  step: B2-architecture
+  note: 'waiting: B2-blocked'
+- at: '2026-11-11T20:41:57+00:00'
+  state: building
+  step: B2-architecture
+  note: 'conductor created vecu/hpc scaffold (factory gap: Phase B does not scaffold a new repo); retry B2'
+- at: '2026-11-11T20:41:59+00:00'
+  state: building
+  step: B2-architecture
+  note: Phase B
+- at: '2026-11-11T20:41:59+00:00'
+  state: building
+  step: B2-architecture
+  note: Phase B
+- at: '2026-11-11T20:44:40+00:00'
+  state: building
+  step: B2-architecture
+  note: 'waiting: B3-escalation'
+- at: '2026-11-11T21:00:25+00:00'
+  state: building
+  step: B2-architecture
+  note: 'AUTO: B3 one more round with conductor addendum C-1..C-5'
+- at: '2026-11-11T21:00:26+00:00'
+  state: building
+  step: B2-architecture
+  note: Phase B
+- at: '2026-11-11T21:06:24+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-11T21:06:41+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-11T21:27:27+00:00'
+  state: building
+  step: B1-baseline
+  note: harness baseline guards (no tests yet) for carla-sim, XV-HPC, SCORE-COM; retry B1
+- at: '2026-11-11T21:27:29+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-11T21:27:50+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-11T21:32:44+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-11T21:34:38+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-11T21:35:15+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-11T21:41:47+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-11T21:42:34+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-11T23:00:44+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-11T23:00:55+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-11T23:58:43+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-11T23:59:36+00:00'
+  state: building
+  step: B1-baseline
+  note: 'PO 2026-11-11: xverse-studio known red (10 upstream tests) deselected via package harness; report to teammate after
+    delivery; studio runs stay ask'
+- at: '2026-11-11T23:59:39+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-12T00:41:04+00:00'
+  state: building
+  step: B1-baseline
+  note: 'waiting: B1-baseline-red'
+- at: '2026-11-12T00:41:36+00:00'
+  state: building
+  step: B1-baseline
+  note: Phase B
+- at: '2026-11-12T01:14:31+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T16:48:56+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T18:51:55+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T18:56:36+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T19:50:25+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T20:29:41+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T20:33:01+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-12T22:00:21+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T00:18:42+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T00:20:24+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T00:35:02+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T02:02:35+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T02:44:45+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-13T02:44:48+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T02:48:19+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T02:48:40+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T02:48:40+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T09:29:17+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T11:13:49+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-13T11:13:51+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T11:13:51+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T11:29:48+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T13:38:45+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-13T13:38:49+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T13:38:51+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T13:41:00+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T14:22:49+00:00'
+  state: building
+  step: B5-crews
+  note: 'waiting: crew:hpc/XV-HPC'
+- at: '2026-11-13T14:23:14+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T15:26:00+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-13T15:26:02+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:26:02+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T15:26:52+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:30:14+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: system-red'
+- at: '2026-11-13T15:32:07+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:32:08+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T15:32:45+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:33:04+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: system-red'
+- at: '2026-11-13T15:36:18+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:36:19+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T15:36:24+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:37:58+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: system-red'
+- at: '2026-11-13T15:55:13+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:55:14+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T15:55:20+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T15:55:30+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T15:55:30+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-13T15:57:27+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:02:31+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:02:31+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-13T16:03:00+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:03:38+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-13T16:10:44+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:10:45+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-13T16:11:08+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:11:57+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-13T16:13:48+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:13:48+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-13T16:13:59+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:14:00+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T16:28:27+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T16:28:33+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T16:55:36+00:00'
+  state: building
+  step: B14-PR-002
+  note: PR-002 reopen XV-STUDIO; live run after (PO)
+- at: '2026-11-13T16:55:39+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T18:14:01+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-13T18:14:03+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T18:14:03+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T18:14:38+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T18:14:46+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T18:14:51+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T18:20:34+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T18:20:45+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T18:25:08+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T18:25:21+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T19:11:03+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T19:25:23+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-13T21:30:33+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-13T21:30:36+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T21:30:36+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T22:06:01+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T22:10:12+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: system-red'
+- at: '2026-11-13T22:11:51+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T22:11:52+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-13T22:12:09+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-13T22:12:21+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T22:12:26+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T22:14:02+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-13T22:14:16+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-13T23:18:26+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-14T01:06:39+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-14T01:06:42+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-14T01:06:43+00:00'
+  state: verifying
+  step: B13-system
+  note: 'waiting: B13-studio'
+- at: '2026-11-14T01:11:23+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-14T01:11:43+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T01:11:52+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-14T01:13:13+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T01:13:31+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-14T01:17:45+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T01:18:00+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-health'
+- at: '2026-11-14T01:41:08+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-14T04:25:14+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-14T07:35:38+00:00'
+  state: building
+  step: B5-crews
+  note: 'waiting: budget'
+- at: '2026-11-14T11:16:48+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-14T11:38:03+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-14T11:38:43+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-14T11:57:26+00:00'
+  state: verifying
+  step: B11-integration
+  note: 'waiting: integration-red'
+- at: '2026-11-14T12:30:30+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-14T12:49:41+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-14T12:49:59+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T12:50:07+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-14T13:15:49+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T13:16:09+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-14T13:23:22+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T13:23:44+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-14T15:23:40+00:00'
+  state: verifying
+  step: B14-PR-008
+  note: live run works after direct fixes; PR-008 CR-003/CR-004 fast lane + P-005 factory work in progress
+- at: '2026-11-14T15:55:33+00:00'
+  state: building
+  step: FL-CR-003-004
+  note: factory 0.28.0; CR-003 XV-STUDIO + CR-004 SCORE-COM rebuilding (tests phase)
+- at: '2026-11-14T15:55:35+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-14T17:34:41+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-14T17:36:25+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-14T17:36:36+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-14T17:36:36+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-15T00:03:21+00:00'
+  state: building
+  step: FL-CR-005
+  note: 'PR-009 delta once: CR-005 fast lane SCORE-COM (PO go)'
+- at: '2026-11-15T00:03:25+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-15T00:29:03+00:00'
+  state: building
+  step: B5-crews
+  note: 'waiting: crew:hpc/SCORE-COM'
+- at: '2026-11-15T00:29:36+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-15T00:34:06+00:00'
+  state: building
+  step: B5-crews
+  note: 'waiting: usage-limit'
+- at: '2026-11-15T01:21:08+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-15T01:28:25+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-15T01:28:52+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-15T01:29:03+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T01:29:04+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-15T01:51:21+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T01:51:34+00:00'
+  state: verifying
+  step: B15-docs
+  note: Phase B
+- at: '2026-11-15T01:51:43+00:00'
+  state: verifying
+  step: B16-harvest
+  note: Phase B
+- at: '2026-11-15T01:52:38+00:00'
+  state: verifying
+  step: B17-audit
+  note: Phase B
+- at: '2026-11-15T01:52:41+00:00'
+  state: verifying
+  step: B18-guard
+  note: Phase B
+- at: '2026-11-15T02:16:33+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T02:16:41+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-system'
+- at: '2026-11-15T02:32:36+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T02:32:45+00:00'
+  state: verifying
+  step: B15-docs
+  note: Phase B
+- at: '2026-11-15T02:32:57+00:00'
+  state: verifying
+  step: B16-harvest
+  note: Phase B
+- at: '2026-11-15T02:33:53+00:00'
+  state: verifying
+  step: B17-audit
+  note: Phase B
+- at: '2026-11-15T02:33:56+00:00'
+  state: verifying
+  step: B18-guard
+  note: Phase B
+- at: '2026-11-15T02:33:59+00:00'
+  state: H2
+  step: H2
+  note: Phase B
+- at: '2026-11-15T02:34:43+00:00'
+  state: H2
+  step: H2
+  note: 'waiting: H2'
+- at: '2026-11-15T02:40:30+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T02:40:39+00:00'
+  state: verifying
+  step: B15-docs
+  note: Phase B
+- at: '2026-11-15T02:40:53+00:00'
+  state: verifying
+  step: B16-harvest
+  note: Phase B
+- at: '2026-11-15T02:41:36+00:00'
+  state: verifying
+  step: B17-audit
+  note: Phase B
+- at: '2026-11-15T02:41:38+00:00'
+  state: verifying
+  step: B18-guard
+  note: Phase B
+- at: '2026-11-15T02:41:41+00:00'
+  state: H2
+  step: H2
+  note: Phase B
+- at: '2026-11-15T02:41:42+00:00'
+  state: H2
+  step: H2
+  note: 'waiting: H2'
+- at: '2026-11-15T02:43:42+00:00'
+  state: H2
+  step: H2
+  note: 'H2 approved by PO (H2 2026-11-15: approve, gaps recorded in 30-system-verification/h2-known-gaps.md)'
+- at: '2026-11-15T02:43:42+00:00'
+  state: baselined
+  step: H2-approved
+  note: BL-RC-UC-002-v1.0
+- at: '2026-11-15T14:52:23+00:00'
+  state: baselined
+  step: H2-approved
+  note: H1 approved by PO (AskUserQuestion 2026-11-15, over budget recorded)
+- at: '2026-11-15T14:52:45+00:00'
+  state: building
+  step: B-reopen-PR011-013-014
+  note: H1 v1.1 (CR-006) approved; XV-STUDIO (PR-013/014, tests phase) and XV-HPC (PR-011) reopened; budget 240
+- at: '2026-11-15T14:54:12+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-15T16:59:49+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-15T17:08:58+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-15T17:25:18+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-15T17:25:41+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T17:25:42+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-15T17:34:03+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-15T18:27:25+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-15T18:27:27+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-15T18:27:37+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T18:27:38+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-15T19:09:28+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T19:09:34+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-15T19:11:09+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T19:11:14+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-smoke'
+- at: '2026-11-15T19:12:00+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T19:12:05+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-smoke'
+- at: '2026-11-15T19:13:06+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T19:13:36+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-15T22:20:51+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T22:21:03+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-system'
+- at: '2026-11-15T22:55:56+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-15T22:56:06+00:00'
+  state: verifying
+  step: B15-docs
+  note: Phase B
+- at: '2026-11-15T22:56:18+00:00'
+  state: verifying
+  step: B16-harvest
+  note: Phase B
+- at: '2026-11-15T22:56:56+00:00'
+  state: verifying
+  step: B17-audit
+  note: Phase B
+- at: '2026-11-15T22:56:59+00:00'
+  state: verifying
+  step: B18-guard
+  note: Phase B
+- at: '2026-11-15T22:57:03+00:00'
+  state: H2
+  step: H2
+  note: Phase B
+- at: '2026-11-15T22:57:32+00:00'
+  state: H2
+  step: H2
+  note: 'waiting: H2'
+- at: '2026-11-16T00:02:59+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-16T00:46:08+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-16T09:14:25+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-16T09:36:18+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-16T09:36:45+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-16T09:36:56+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T09:36:56+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-runtime'
+- at: '2026-11-16T09:48:46+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T09:48:53+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-deploy'
+- at: '2026-11-16T09:57:12+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T09:57:17+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-smoke'
+- at: '2026-11-16T09:58:21+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T09:58:47+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-16T11:43:32+00:00'
+  state: building
+  step: FL-CR-007
+  note: CR-007 fast lane GO; SCORE-COM tests reopened (CR-007 limits + PR-019)
+- at: '2026-11-16T11:43:34+00:00'
+  state: building
+  step: B5-crews
+  note: Phase B
+- at: '2026-11-16T11:49:10+00:00'
+  state: verifying
+  step: B11-integration
+  note: Phase B
+- at: '2026-11-16T11:49:20+00:00'
+  state: verifying
+  step: B13-system
+  note: Phase B
+- at: '2026-11-16T11:49:32+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T11:49:32+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-16T12:38:11+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T12:38:14+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-16T12:48:29+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T12:48:56+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-live'
+- at: '2026-11-16T14:52:12+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T14:52:24+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-system'
+- at: '2026-11-16T15:03:12+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T15:03:22+00:00'
+  state: verifying
+  step: B14-runtime
+  note: 'waiting: B14-system'
+- at: '2026-11-16T15:07:35+00:00'
+  state: verifying
+  step: B14-runtime
+  note: Phase B
+- at: '2026-11-16T15:07:46+00:00'
+  state: verifying
+  step: B15-docs
+  note: Phase B
+- at: '2026-11-16T15:07:56+00:00'
+  state: verifying
+  step: B16-harvest
+  note: Phase B
+- at: '2026-11-16T15:08:29+00:00'
+  state: verifying
+  step: B17-audit
+  note: Phase B
+- at: '2026-11-16T15:08:32+00:00'
+  state: verifying
+  step: B18-guard
+  note: Phase B
+- at: '2026-11-16T15:08:34+00:00'
+  state: H2
+  step: H2
+  note: Phase B
+- at: '2026-11-16T15:08:52+00:00'
+  state: H2
+  step: H2
+  note: 'waiting: H2'
+- at: '2026-11-16T15:11:00+00:00'
+  state: H2
+  step: H2
+  note: H2 approved by PO (conductor session, 2026-11-16)
+- at: '2026-11-16T15:11:01+00:00'
+  state: baselined
+  step: H2-approved
+  note: BL-RC-UC-002-v1.1
