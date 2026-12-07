@@ -59,8 +59,8 @@ and how the factory's Claude Code procedures map onto Kiro. Read it first if it 
     in the specs folder `git add -A && git commit -qm "<UC> v1.0 approved (H1)" && git tag BL-REQ-<UC>-v1.0`
     (local only); `S/nivi_state.py set REQ --state H1 --step H1-approved`.
 14. **Phase B.** Run `python3 NIVI/kiro/phaseb_ready.py` and show its checklist.
-    - **Exit 0** (Kiro CLI logged in, Docker, an X-Verse workspace): offer (1 live Phase B on Kiro, recommended ·
-      2 replay). Live: `python3 NIVI/scripts/phaseb.py start REQ --host kiro` (it returns at once; each step is a
+    - **Exit 0** (Kiro CLI logged in, Docker, an X-Verse workspace): offer (1 replay, recommended · 2 live Phase B
+      on Kiro, experimental: not yet proven in a full run). Live: `python3 NIVI/scripts/phaseb.py start REQ --host kiro` (it returns at once; each step is a
       fresh Kiro CLI session with a generated role agent, the golden-rule guard as its PreToolUse hook). Follow it with
       `python3 NIVI/scripts/phaseb.py status REQ`; when it waits for a human node, show the question with numbered
       options and answer with `phaseb.py decide REQ --choice "<option>"`, then `start` again. H2 at the end:

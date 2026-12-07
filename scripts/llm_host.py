@@ -8,14 +8,17 @@ Claude Code (`claude -p`, the default and the host the recorded evidence comes f
 Claude Code session (phaseb.llm)            Kiro CLI session (this module)
   --append-system-prompt-file roles/x.md      a generated custom agent: "prompt": "file://<the same system file>"
   --allowedTools Bash(git diff:*) ...         permissions.rules: shell match ["git diff*", ...], effect allow
-  --add-dir D (read), acceptEdits (write)     permissions.rules: fs_read / fs_write match ["D", "D/**"]
+  --add-dir D (read), acceptEdits (write)     permissions.rules: fs_read on the work dirs, fs_write ONLY on the
+                                              role's write area (the guard's NIVI_WRITE_ROOTS)
   read-only reviewers: no Edit/Write          tools: ["read", "shell"] (no "write")
-  hook PreToolUse -> agent-guard.py           hooks: [{trigger: PreToolUse, action: agent-guard.py}] (exit 2 blocks)
+  hook PreToolUse -> agent-guard.py           hooks: [{trigger: PreToolUse, matcher: "*", action: agent-guard.py}]
+                                              with NIVI_GUARD_HOST=kiro: unknown tool / unreadable path -> blocked
   --model / --effort                          --model (config kiro_models) / --effort
   --max-turns                                 none in Kiro CLI: the session time cap of phaseb.py still applies
   --output-format stream-json (tokens, USD)   plain text; Kiro CLI reports no per-run usage (credits): not counted
-Anything not allowed is an `ask`, and a headless Kiro run treats every `ask` as deny, so the agent can never do more
-than its Claude Code twin. The NIVI-RESULT line contract of the roles is unchanged.
+Anything not allowed is an `ask`, and a headless Kiro run treats every `ask` as deny; on top of that the guard fails
+closed. Not verified yet against a real Kiro CLI: the exact tool ids and tool_input fields Kiro sends to the hook
+(undocumented), the model ids, and whether every --effort value is accepted. The NIVI-RESULT contract is unchanged.
 
 Docs: kiro.dev/docs/cli/headless, /docs/custom-agents/configuration-reference, /docs/hooks, /docs/permissions.
 """
@@ -28,8 +31,8 @@ from pathlib import Path
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07")
 # Kiro reports a throttled / exhausted account as a runError (errorType ThrottlingException / THROTTLING) or as text
-LIMIT = re.compile(r"(throttl\w*|credit[s]? (?:limit|exhausted|exceeded)|usage limit|quota exceeded|"
-                   r"out of credits|limit reached)[^\n]*", re.I)
+LIMIT = re.compile(r"(ThrottlingException|THROTTLING|credits? (?:exhausted|exceeded)|out of credits|"
+                   r"(?:monthly|usage|credit) limit (?:reached|exceeded))[^\n]*")
 KIRO_BIN = os.environ.get("NIVI_KIRO_BIN", "kiro-cli")
 
 
@@ -59,7 +62,11 @@ def shell_rules(allowed):
         if not m:
             continue
         s = m.group(1)
-        out.append(s[:-2].rstrip() + "*" if s.endswith(":*") else s)
+        if s.endswith(":*"):          # Claude prefix match = the command alone or followed by arguments
+            c = s[:-2].rstrip()
+            out += [c, c + " *"]
+        else:
+            out.append(s)
     return sorted(set(out))
 
 
@@ -81,7 +88,7 @@ def agent_name(req, n, role):
 
 def kiro_agent(name, role, sysfile, model, allowed, read_dirs, write_dirs, read_only, guard, guard_env):
     """The custom agent of one session (Kiro CLI V3 schema)."""
-    env = " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(guard_env.items()))
+    env = " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted({**guard_env, "NIVI_GUARD_HOST": "kiro"}.items()))
     rules = [{"capability": "fs_read", "match": path_rules(read_dirs), "effect": "allow"}]
     if not read_only:
         rules.append({"capability": "fs_write", "match": path_rules(write_dirs), "effect": "allow"})
@@ -97,7 +104,7 @@ def kiro_agent(name, role, sysfile, model, allowed, read_dirs, write_dirs, read_
         "excludedTools": ["web", "subagent"],
         "includeMcpJson": False,
         "permissions": {"rules": rules},
-        "hooks": [{"name": "nivi-golden-rule", "trigger": "PreToolUse",
+        "hooks": [{"name": "nivi-golden-rule", "trigger": "PreToolUse", "matcher": "*",
                    "action": {"type": "command", "command": f"env {env} python3 {shlex.quote(str(guard))}".strip()},
                    "timeout": 30}],
     }
@@ -113,7 +120,7 @@ def write_agent(agent):
 
 def kiro_cmd(name, prompt, model, effort=None):
     return [KIRO_BIN, "chat", "--v3", "--no-interactive", "--agent", name, "--model", model,
-            *(["--effort", effort] if effort else []), "--wrap", "never", prompt]
+            *(["--effort", effort] if effort else []), prompt]
 
 
 def kiro_env(env):

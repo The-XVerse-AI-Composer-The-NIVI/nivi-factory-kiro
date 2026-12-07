@@ -8,8 +8,8 @@ evidence pack to accept.
 
 This package brings the factory to **Kiro** as an **APM package**: the conductor, six specialist agents, the
 requirement-writing and review skills, and the factory's own scripts. Phase A runs live in Kiro on any PC. Phase B,
-which needs the X-Verse simulator, runs on **Kiro CLI** on a PC that has an X-Verse, and is replayed from two real
-requests everywhere else.
+which needs the X-Verse simulator, is replayed from two real requests; on a PC that has an X-Verse it can also run
+with **Kiro CLI** as its agent host (new in this edition, not yet proven in a full run: see "Phase B on Kiro").
 
 ![How a feature goes through NIVI](docs/img/factory-flow.png)
 
@@ -86,7 +86,7 @@ the measured KPIs of two real requests. Exit 0 = every gate passed.
 | A5 | Independent system-architecture review, GO / RETURN, max 3 rounds | `nivi-sys-reviewer` |
 | A6s | Spec simulation: a reference model, the use case's own criteria judged on it | `nivi-spec-sim` + `specsim.py` |
 | A7, H1 | Readiness review, review pack, you approve: the use case is frozen (local git tag) | `nivi-readiness-reviewer` + you |
-| Phase B, H2 | Build, integration, system tests, CARLA, evidence: **live on Kiro CLI** with an X-Verse, else **replayed** | `phaseb.py --host kiro` · `/nivi-replay` |
+| Phase B, H2 | Build, integration, system tests, CARLA, evidence: **replayed**; with an X-Verse, live on Kiro CLI (experimental) | `/nivi-replay` · `phaseb.py --host kiro` |
 
 Every step ends with a script gate (`uc_tools.py`, `criteria.py`, `specsim.py`, `sia.py`). A model never decides that
 its own work is good enough.
@@ -155,27 +155,32 @@ python3 scripts/phaseb.py status REQ-003
 | Claude Code session | The same session on Kiro CLI |
 |---|---|
 | role file as system prompt | a custom agent generated per session, `"prompt": "file://<role file>"`, deleted after it |
-| allowed tools, `Bash(git diff:*)`, extra dirs | `permissions.rules` for `fs_read`, `fs_write`, `shell`; anything else is an *ask*, and a headless run denies every *ask* |
+| allowed tools, `Bash(git diff:*)`, extra dirs | `permissions.rules`: `fs_read` on the work dirs, `fs_write` only on the role's write area, `shell` on the same command prefixes; anything else is an *ask*, and a headless run denies every *ask* |
 | read-only reviewers | agent `tools: ["read", "shell"]`, no write rule |
-| `PreToolUse` hook → `agent-guard.py` (the golden rule: no push, no write outside the work area, frozen tests) | the same script as the agent's `PreToolUse` hook; it understands Kiro's tool names, exit 2 blocks |
+| `PreToolUse` hook → `agent-guard.py` (the golden rule: no push, no write outside the work area, frozen tests) | the same script as the agent's `PreToolUse` hook (matcher `*`). On Kiro it **fails closed**: an unknown tool, a write whose path it cannot read, any write by a read-only role, and any write to `.kiro/` or `.claude/` are blocked |
 | model tiers (Sonnet, Opus) and effort | `kiro_models` in `config.yaml`, `--model`, `--effort` |
 | usage limit pauses the run | Kiro throttling / credit errors pause it the same way |
 
 `tests/kiro/test_phaseb_kiro.py` runs the real `phaseb.py` session code against a stand-in Kiro CLI that loads the
-generated agent and fires its hook: writes inside the work area pass; writes outside it, `git push` and edits to
-frozen tests are blocked; a credit limit pauses the run without spending a visit.
+generated agent and fires its hook: writes inside the work area pass; writes outside it, `git push`, edits to frozen
+tests, unknown tools, unreadable paths, secrets and Kiro config writes are blocked; a credit limit pauses the run
+without spending a visit. The stand-in sends payloads shaped like Kiro's documented ones, so the test proves the wiring
+and the fail-closed rules, not the real CLI.
 
-**What is not proven yet:** a full Phase B run with Kiro as the host. The KPIs below were measured with Claude Code;
-Kiro CLI does not report tokens or cost per session, so a Kiro run is measured in sessions, wall time, gates and
-defects, and in Kiro credits from its own usage page.
+**What is not proven yet:** a full Phase B run with Kiro as the host, and the exact tool payloads, model ids and
+`--effort` values the real Kiro CLI accepts (check the models with `kiro-cli chat --list-models --format json`; set
+them in `config.yaml` → `kiro_models`). The KPIs below were measured with Claude Code. Kiro CLI does not report tokens
+or cost per session, so on Kiro the token budget is not enforced (the session-visit budget is), and a run is measured
+in sessions, wall time, gates and defects, plus Kiro credits from its usage page. Kiro CLI has no turn cap: the
+session time cap of `phaseb.py` bounds each session.
 
 ## Limitations of this edition
 
 - **Phase B needs an X-Verse.** Building ECU software, integrating it and driving it in CARLA needs the X-Verse
   simulator (Docker images, QNX SDP, CARLA). Without it, `/nivi-replay` shows what Phase B did on two real requests.
-- **Phase B on Kiro is new.** The Kiro host is tested against a stand-in CLI, not yet in a full run; the recorded
-  evidence comes from the Claude Code host. Kiro model ids in `config.yaml` should be checked with
-  `kiro-cli chat --list-models --format json`.
+- **Phase B on Kiro is experimental.** The Kiro host is tested against a stand-in CLI, not yet in a full run; the
+  recorded evidence comes from the Claude Code host. Because the guard fails closed, a Kiro version that names its
+  tools differently stops sessions (safe) rather than letting them through.
 - **The integration step is a desk spike.** With no running ECUs, the System Integration Architect maps every ECU and
   hop and finds what a desk check can find (missing providers, two writers, ID collisions); every other interface
   field stays *assumed*, and the readiness review sees that.
@@ -222,7 +227,7 @@ defects, and in Kiro credits from its own usage page.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests/kiro -v     # this package (16 tests, offline)
+python3 -m unittest discover -s tests/kiro -v     # this package (19 tests, offline)
 bash tests/run.sh                                 # the factory's regression suite
 ```
 

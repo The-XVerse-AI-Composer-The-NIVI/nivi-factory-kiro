@@ -28,11 +28,12 @@ Run every script as `python3 NIVI/scripts/<script>.py …` (or `bash NIVI/script
 - **Runs (live, with your models):** triage → A2 interview → A3/A4 use case → A4f feature interaction → A4i desk spike
   (`sia.py map`: every ECU and hop, fields *assumed* because no ECU runs here) → A5 independent review → A6 plan
   (no clones) → A6s spec simulation → A7 readiness → H1 approval (local git tag in the spec folder).
-- **Phase B and H2: live on Kiro when this PC has an X-Verse, else replayed.** After H1 run
-  `python3 NIVI/kiro/phaseb_ready.py`. Exit 0: `python3 NIVI/scripts/phaseb.py start REQ --host kiro` runs Phase B with
-  Kiro CLI sessions (one generated agent per role session, the golden-rule guard as PreToolUse hook). Exit 1 (no
-  X-Verse, the usual case): offer the `nivi-replay` skill: it walks the recorded evidence of REQ-001 (AEB) and REQ-002
-  (HPC) in `NIVI/evidence/` (recorded with Claude Code as the host).
+- **Phase B and H2: replayed; live on Kiro only where an X-Verse exists (experimental).** After H1 run
+  `python3 NIVI/kiro/phaseb_ready.py`. Exit 1 (no X-Verse, the usual case): offer the `nivi-replay` skill: it walks the
+  recorded evidence of REQ-001 (AEB) and REQ-002 (HPC) in `NIVI/evidence/` (recorded with Claude Code as the host).
+  Exit 0: also offer `python3 NIVI/scripts/phaseb.py start REQ --host kiro`, saying it is experimental (Kiro CLI
+  sessions, one generated agent per role session, the golden-rule guard as a fail-closed PreToolUse hook; not yet
+  proven in a full run).
 - **Offline proof, no model:** `python3 NIVI/scripts/nivi_demo.py` (checks + spec simulation on the bundled example).
 
 ## Hard rules (from the constitution, binding)

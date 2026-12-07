@@ -335,13 +335,19 @@ class Run:
         host = llm_host.host_of(self.st, CFG)
         kiro_agent_file = None
         if host == "kiro":      # Kiro edition: the same session as a Kiro CLI custom agent (scripts/llm_host.py)
+            if not llm_host.available():
+                with LOCK:
+                    self.st["visits"] -= 1
+                raise Human("kiro-cli", f"Kiro is the LLM host of this run, but `{llm_host.KIRO_BIN}` is not on PATH.",
+                            ["Install Kiro CLI, `kiro-cli login`, then continue", "Stop here"])
             model = llm_host.kiro_model(model, CFG)
             work = {str(cwd), *map(str, writes), *map(str, add_dirs)}
             agent = llm_host.kiro_agent(
                 llm_host.agent_name(self.req, n, role), role, sysfile, model, tools,
                 read_dirs=work | {str(HOME / "skills"), str(HOME / "roles"), str(HOME / "knowledge")},
-                write_dirs=work, read_only=read_only, guard=SCRIPTS / "agent-guard.py",
-                guard_env={k: env[k] for k in ("NIVI_WRITE_ROOTS", "NIVI_DENY_PATHS")})
+                write_dirs=[str(w) for w in writes] or [str(cwd)], read_only=read_only, guard=SCRIPTS / "agent-guard.py",
+                guard_env={**{k: env[k] for k in ("NIVI_WRITE_ROOTS", "NIVI_DENY_PATHS")},
+                           "NIVI_READ_ONLY": "1" if read_only else "0"})
             kiro_agent_file = llm_host.write_agent(agent)
             cmd = llm_host.kiro_cmd(agent["name"], prompt, model, EFFORT.get(role, "medium"))
             env = llm_host.kiro_env(env)
@@ -360,8 +366,13 @@ class Run:
             # v0.23.11 (REQ-002 039): own process group, and the whole group is stopped when the session ends, so a
             # background `harness.py check` the agent started does not keep running as an orphan (two orphaned
             # Studio test runs competed with the next session's run and caused timing flakes)
-            p = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdout=sf, stderr=subprocess.PIPE, text=True,
-                                 stdin=subprocess.DEVNULL, start_new_session=True)
+            try:
+                p = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdout=sf, stderr=subprocess.PIPE, text=True,
+                                     stdin=subprocess.DEVNULL, start_new_session=True)
+            except OSError:
+                if kiro_agent_file:      # never leave a generated agent in the user's ~/.kiro/agents
+                    kiro_agent_file.unlink(missing_ok=True)
+                raise
             pg = p.pid
             timed_out = False
             try:
@@ -6328,6 +6339,13 @@ def main():
         r_.st["host"] = a.host
         r_.save()
         r_.log(f"HOST {a.host}")
+    if a.cmd in ("start", "run"):
+        r_ = Run(a.req)
+        fp = (r_.st.get("factory") or {}).get("path")
+        if r_.st.get("host") == "kiro" and fp and not os.environ.get("NIVI_NO_PIN") and \
+                not (Path(fp) / "scripts" / "llm_host.py").exists():
+            sys.exit(f"this run is pinned to factory release {r_.st['factory'].get('version')}, which predates the Kiro "
+                     "host and would run its sessions on Claude Code: start with NIVI_NO_PIN=1 (live code)")
     if a.cmd == "run":
         exec_pinned(Run(a.req), sys.argv[1:])
         sys.exit(run(a.req, a.until))

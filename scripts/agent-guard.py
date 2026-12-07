@@ -14,6 +14,7 @@ Paths come from scripts/nivi_paths.py (config.yaml), so the guard works on any P
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,44 +29,64 @@ def block(msg):
     sys.exit(2)
 
 
-# Kiro edition: Kiro CLI tool ids (V3 and V2 names) -> the Claude Code names the rules below use. Kiro sends the same
-# PreToolUse payload fields (tool_name, tool_input) and blocks on exit 2 too (scripts/llm_host.py).
+# Kiro edition: Kiro CLI tool ids (V3 and V2 names) -> the Claude Code names the rules below use. A Kiro session
+# (scripts/llm_host.py) sets NIVI_GUARD_HOST=kiro; there the guard FAILS CLOSED: an unknown tool, or a file tool whose
+# path it cannot read, is blocked (exit 2), because Kiro does not document the tool_input fields of its built-in tools.
 KIRO_TOOLS = {"read_file": "Read", "fs_read": "Read", "read": "Read", "fsRead": "Read",
               "list_directory": "Glob", "file_search": "Glob", "glob": "Glob",
               "grep_search": "Grep", "grep": "Grep",
               "fs_write": "Write", "fs_append": "Write", "str_replace": "Edit", "delete_file": "Write",
               "write": "Write", "fsWrite": "Write",
               "execute_bash": "Bash", "execute_cmd": "Bash", "run_command": "Bash", "shell": "Bash"}
+PATH_KEYS = ("file_path", "path", "filePath", "file", "target", "target_file", "dir_path", "directory")
 
 
-def kiro_input(inp):
-    """Kiro tool inputs name the file `path` (or `paths`, `file`, `target`) and the command `command` / `cmd`."""
-    out = dict(inp)
-    f = next((inp[k] for k in ("file_path", "path", "filePath", "file", "target", "target_file") if inp.get(k)), "")
-    if not f and isinstance(inp.get("paths"), list) and inp["paths"]:
-        f = inp["paths"][0]
-    out["file_path"] = f
-    out["command"] = inp.get("command") or inp.get("cmd") or ""
+def kiro_paths(inp):
+    """Every file path a Kiro tool input names: path-like keys, `paths: [...]`, V2 `operations: [{path}]`."""
+    out = [inp[k] for k in PATH_KEYS if isinstance(inp.get(k), str) and inp.get(k)]
+    for k in ("paths", "files"):
+        if isinstance(inp.get(k), list):
+            out += [x for x in inp[k] if isinstance(x, str) and x]
+    for op in inp.get("operations") or []:
+        if isinstance(op, dict):
+            out += kiro_paths(op)
     return out
 
 
 ev = json.load(sys.stdin)
 tool, inp = ev.get("tool_name", ""), ev.get("tool_input", {}) or {}
-if tool in KIRO_TOOLS:
-    paths = inp.get("paths") if isinstance(inp.get("paths"), list) else []
-    tool, inp = KIRO_TOOLS[tool], kiro_input(inp)
-    if tool in ("Write", "Edit") and len(paths) > 1:       # one call, several files: check every one
-        import subprocess
-        for extra in paths[1:]:
-            r = subprocess.run([sys.executable, __file__], input=json.dumps({"tool_name": "Write", "tool_input":
-                               {"file_path": extra}}), capture_output=True, text=True)
-            if r.returncode == 2:
-                print(r.stderr.strip(), file=sys.stderr)
-                sys.exit(2)
+KIRO = os.environ.get("NIVI_GUARD_HOST") == "kiro"
 roots = [Path(r).expanduser().resolve() for r in os.environ.get("NIVI_WRITE_ROOTS", "").split(":") if r]
 deny = [Path(r).expanduser().resolve() for r in os.environ.get("NIVI_DENY_PATHS", "").split(":") if r]
 autoverse = nivi_paths.AUTOVERSE.resolve()
 vnext = nivi_paths.VNEXT_WS.resolve()
+
+if KIRO or tool in KIRO_TOOLS:
+    if tool not in KIRO_TOOLS:
+        if KIRO:
+            block(f"tool {tool!r} is not one the factory knows on Kiro (fail closed)")
+    else:
+        kind, paths = KIRO_TOOLS[tool], kiro_paths(inp)
+        if kind == "Bash":
+            inp = {"command": inp.get("command") or inp.get("cmd") or ""}
+            if KIRO and not inp["command"]:
+                block("shell call without a readable command (fail closed)")
+        elif not paths:
+            if kind in ("Write", "Edit"):     # a read with no path reads the session's cwd, which the rules allow
+                block(f"{tool}: no readable file path in its input (fail closed)")
+        else:
+            for extra in paths[1:]:          # one call, several files: every one passes the same rules
+                r = subprocess.run([sys.executable, __file__], input=json.dumps(
+                    {"tool_name": tool, "tool_input": {"path": extra}}), capture_output=True, text=True)
+                if r.returncode == 2:
+                    print(r.stderr.strip(), file=sys.stderr)
+                    sys.exit(2)
+            inp = {"file_path": paths[0], "path": paths[0], **({"pattern": paths[0]} if kind == "Glob" else {})}
+        tool = kind
+    if tool in ("Write", "Edit") and os.environ.get("NIVI_READ_ONLY") == "1":
+        block("this role is read-only: it writes nothing (its review goes in its answer)")
+    if tool in ("Write", "Edit") and re.search(r"(^|/)\.(kiro|claude)(/|$)", str(inp.get("file_path", ""))):
+        block("agents never write Kiro / Claude configuration (.kiro/, .claude/): it would change later sessions")
 
 SECRET = re.compile(r"\.(keystore|jks|p12|pem|key)\b|(^|/)(\.env|google-services\.json)\b", re.I)   # v0.12
 spath = str(inp.get("file_path") or inp.get("notebook_path") or inp.get("path") or

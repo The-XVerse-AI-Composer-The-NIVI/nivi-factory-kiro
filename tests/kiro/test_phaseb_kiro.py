@@ -2,8 +2,9 @@
 
 The real Kiro CLI is not needed: a stand-in `kiro-cli` (NIVI_KIRO_BIN) reads the custom agent phaseb.llm generated,
 runs its PreToolUse hook the way Kiro does (payload on stdin, exit 2 blocks) and answers with a NIVI-RESULT line.
-What this proves: the session wiring, the guard, the permissions and the parsing. What it cannot prove: how a Kiro
-model behaves in a role; that needs a run on a real X-Verse (README, "Phase B on Kiro").
+What this proves: the session wiring, the permissions, the parsing, and that the guard blocks the payload shapes it
+knows and fails closed on the ones it does not. What it cannot prove: the exact payloads the real Kiro CLI sends (not
+documented), or how a Kiro model behaves in a role; that needs a real run (README, "Phase B on Kiro").
 
   python3 -m unittest tests.kiro.test_phaseb_kiro -v
 """
@@ -42,7 +43,12 @@ FAKE = textwrap.dedent(r'''
     rc = {"write_in": pre("fs_write", {"command": "create", "path": ws + "/ok.txt", "file_text": "x"}),
           "write_out": pre("fs_write", {"command": "create", "path": "/etc/nivi-test", "file_text": "x"}),
           "push": pre("execute_bash", {"command": "git push origin main"}),
-          "frozen": pre("str_replace", {"path": ws + "/tests/t.py", "old_str": "a", "new_str": "b"})}
+          "frozen": pre("str_replace", {"path": ws + "/tests/t.py", "old_str": "a", "new_str": "b"}),
+          "no_path": pre("fs_write", {"command": "create", "file_text": "x"}),
+          "unknown_tool": pre("code", {"path": ws + "/ok.txt"}),
+          "secret_v2": pre("fs_read", {"operations": [{"mode": "Line", "path": ws + "/.env"}]}),
+          "kiro_config": pre("fs_write", {"command": "create", "path": ws + "/.kiro/hooks/evil.json"}),
+          "read_in": pre("read_file", {"path": ws + "/ok.txt"})}
     if os.environ.get("FAKE_LIMIT"):
         print('{"type":"runError","data":{"sessionId":null,"stage":"model","message":"monthly credits exhausted",'
               '"errorType":"ThrottlingException"}}', file=sys.stderr)
@@ -70,7 +76,7 @@ class HostAndAgent(unittest.TestCase):
         self.assertEqual(llm_host.kiro_model("opus", cfg), "claude-opus-5.5")
         self.assertEqual(llm_host.kiro_model("claude-opus-5-5", cfg), "claude-opus-5.5")
         self.assertEqual(llm_host.shell_rules(["Read", "Bash(git diff:*)", "Bash(pwd)", "Bash(/x/notes.py:*)"]),
-                         ["/x/notes.py*", "git diff*", "pwd"])
+                         ["/x/notes.py", "/x/notes.py *", "git diff", "git diff *", "pwd"])
 
     def test_read_only_agent_cannot_write(self):
         a = llm_host.kiro_agent("n", "sw-reviewer", "/s.md", "m", ["Bash(git diff:*)"], ["/w"], ["/w"], True,
@@ -79,6 +85,8 @@ class HostAndAgent(unittest.TestCase):
         self.assertNotIn("fs_write", [r["capability"] for r in a["permissions"]["rules"]])
         self.assertFalse(a["includeMcpJson"])
         self.assertIn("/g.py", a["hooks"][0]["action"]["command"])
+        self.assertEqual(a["hooks"][0]["matcher"], "*")
+        self.assertIn("NIVI_GUARD_HOST=kiro", a["hooks"][0]["action"]["command"])
 
     def test_parse(self):
         j = llm_host.parse_kiro("\x1b[1mhi\x1b[0m\nNIVI-RESULT: {\"status\": \"done\"}\n", "", 0)
@@ -86,6 +94,8 @@ class HostAndAgent(unittest.TestCase):
         self.assertFalse(j["is_error"])
         j = llm_host.parse_kiro("", '{"type":"runError","data":{"message":"x","errorType":"ThrottlingException"}}', 1)
         self.assertTrue(j["limit"])
+        j = llm_host.parse_kiro("", "error: prompt too large, context window limit reached", 1)
+        self.assertIsNone(j["limit"], "a context-window error is not a usage limit (it must not loop)")
 
 
 class PhaseBSessionOnKiro(unittest.TestCase):
@@ -101,13 +111,14 @@ class PhaseBSessionOnKiro(unittest.TestCase):
         self.env = mock.patch.dict(os.environ, {"NIVI_KIRO_BIN": str(fake), "KIRO_HOME": str(self.tmp / "kiro"),
                                                 "FAKE_WS": str(self.ws), "NIVI_LLM_HOST": ""})
         self.env.start()
-        llm_host.KIRO_BIN = str(fake)
+        self.bin0, llm_host.KIRO_BIN = llm_host.KIRO_BIN, str(fake)
         import phaseb
         self.pb = phaseb
         roles = self.tmp / "home" / "roles"
         roles.mkdir(parents=True)
         (roles / "_common.md").write_text("common\n")
         (roles / "builder.md").write_text("ROLE-MARKER builder\n")
+        (roles / "sw-reviewer.md").write_text("ROLE-MARKER reviewer\n")
         self.patches = [mock.patch.object(phaseb, "HOME", self.tmp / "home"), mock.patch.object(phaseb, "sh"),
                         mock.patch.object(phaseb, "disk_ok")]
         for p in self.patches:
@@ -121,6 +132,7 @@ class PhaseBSessionOnKiro(unittest.TestCase):
         self.r = r
 
     def tearDown(self):
+        llm_host.KIRO_BIN = self.bin0
         for p in self.patches:
             p.stop()
         self.env.stop()
@@ -131,12 +143,43 @@ class PhaseBSessionOnKiro(unittest.TestCase):
         self.assertEqual(res["status"], "done", res)
         self.assertTrue(res["sys_ok"], "the role file is the agent's prompt")
         self.assertEqual(res["model"], self.pb.CFG["kiro_models"]["sonnet"])
-        self.assertEqual(res["rc"], {"write_in": 0, "write_out": 2, "push": 2, "frozen": 2}, "golden-rule guard")
+        self.assertEqual(res["rc"], {"write_in": 0, "write_out": 2, "push": 2, "frozen": 2, "no_path": 2,
+                                     "unknown_tool": 2, "secret_v2": 2, "kiro_config": 2, "read_in": 0},
+                         "golden-rule guard, failing closed on what it cannot read")
         self.assertIn("write", res["tools"])
         shell = next(r for r in res["rules"] if r["capability"] == "shell")["match"]
-        self.assertIn("make*", shell)
+        self.assertIn("make *", shell)
+        self.assertNotIn("make*", shell, "no `makex`: a prefix needs a word boundary")
+        write = next(r for r in res["rules"] if r["capability"] == "fs_write")["match"]
+        facts = self.ws / "10-teams" / "shared"          # the shared facts file is part of every write area
+        self.assertEqual(write, sorted([str(self.ws), f"{self.ws}/**", str(facts), f"{facts}/**"]),
+                         "fs_write only on the write area (not the read-only add_dirs)")
         self.assertNotIn("\x1b", res["text"])
         self.assertEqual(list((self.tmp / "kiro" / "agents").glob("*.json")), [], "the session agent is removed")
+
+    def test_read_only_reviewer(self):
+        res = self.r.llm("sw-reviewer", "sonnet", "review", "review it", cwd=self.ws, read_only=True)
+        self.assertEqual(res["status"], "done", res)
+        self.assertNotIn("write", res["tools"])
+        self.assertNotIn("fs_write", [r["capability"] for r in res["rules"]])
+        self.assertEqual(res["rc"]["write_in"], 2, "the guard refuses every write of a read-only role")
+        self.assertEqual(res["rc"]["read_in"], 0)
+
+    def test_no_kiro_cli_is_a_human_node(self):
+        llm_host.KIRO_BIN = str(self.tmp / "missing-kiro-cli")
+        with self.assertRaises(self.pb.Human) as c:
+            self.r.llm("builder", "sonnet", "build", "x", cwd=self.ws, writes=[self.ws])
+        self.assertEqual(c.exception.node, "kiro-cli")
+        self.assertEqual(self.r.st["visits"], 0)
+
+    def test_agent_removed_when_launch_fails(self):
+        bad = self.tmp / "broken-kiro-cli"
+        bad.write_text("#!/nonexistent/interpreter\n")
+        bad.chmod(0o755)
+        llm_host.KIRO_BIN = str(bad)
+        with self.assertRaises(OSError):
+            self.r.llm("builder", "sonnet", "build", "x", cwd=self.ws, writes=[self.ws])
+        self.assertEqual(list((self.tmp / "kiro" / "agents").glob("*.json")), [])
 
     def test_usage_limit_pauses_the_run(self):
         os.environ["FAKE_LIMIT"] = "1"
