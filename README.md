@@ -8,7 +8,8 @@ evidence pack to accept.
 
 This package brings the factory to **Kiro** as an **APM package**: the conductor, six specialist agents, the
 requirement-writing and review skills, and the factory's own scripts. Phase A runs live in Kiro on any PC. Phase B,
-which needs the X-Verse simulator, is replayed from two real requests.
+which needs the X-Verse simulator, runs on **Kiro CLI** on a PC that has an X-Verse, and is replayed from two real
+requests everywhere else.
 
 ![How a feature goes through NIVI](docs/img/factory-flow.png)
 
@@ -47,7 +48,7 @@ both ways.
 | The offline demo and the tests | Python 3.10 or newer, PyYAML (`pip install -r requirements.txt`), git |
 | Phase A in Kiro | [Kiro](https://kiro.dev) (IDE or CLI) signed in, with any model it offers ("Auto" works) |
 | Installing as a package | [APM](https://microsoft.github.io/apm/) 0.39 or newer (optional: the cloned repository already holds `.kiro/`) |
-| Phase B live | The X-Verse simulator (Docker, CARLA 0.9.15, QNX SDP for QNX ECUs). Not needed here: Phase B is replayed. |
+| Phase B live | Kiro CLI (logged in) and the X-Verse simulator (Docker, CARLA 0.9.15, QNX SDP for QNX ECUs). `python3 kiro/phaseb_ready.py` checks it. Without it, Phase B is replayed. |
 
 No API key, Docker, GPU or simulator is needed to evaluate this package.
 
@@ -85,7 +86,7 @@ the measured KPIs of two real requests. Exit 0 = every gate passed.
 | A5 | Independent system-architecture review, GO / RETURN, max 3 rounds | `nivi-sys-reviewer` |
 | A6s | Spec simulation: a reference model, the use case's own criteria judged on it | `nivi-spec-sim` + `specsim.py` |
 | A7, H1 | Readiness review, review pack, you approve: the use case is frozen (local git tag) | `nivi-readiness-reviewer` + you |
-| Phase B, H2 | Build, integration, system tests, CARLA, evidence: **replayed** here | `/nivi-replay` |
+| Phase B, H2 | Build, integration, system tests, CARLA, evidence: **live on Kiro CLI** with an X-Verse, else **replayed** | `phaseb.py --host kiro` · `/nivi-replay` |
 
 Every step ends with a script gate (`uc_tools.py`, `criteria.py`, `specsim.py`, `sia.py`). A model never decides that
 its own work is good enough.
@@ -138,10 +139,43 @@ Between the two requests the factory learnt from its own journal. The first-time
 (58 % → 78 %), SW architecture (33 % → 67 %) and system architecture (50 % → 80 %). The impact page also lists what
 the numbers do not claim.
 
+## Phase B on Kiro
+
+Phase B is a deterministic orchestrator, `scripts/phaseb.py`: it decides every step, loop and gate. Only the work
+inside a step is an agent session, and every session goes through one function. In this edition that function has
+two hosts: Claude Code (`claude -p`, the host of the recorded runs) and **Kiro CLI**
+([`scripts/llm_host.py`](scripts/llm_host.py)):
+
+```bash
+python3 kiro/phaseb_ready.py                         # Kiro CLI, Docker, X-Verse present?
+python3 scripts/phaseb.py start REQ-003 --host kiro  # each step session = kiro-cli chat --v3 --no-interactive
+python3 scripts/phaseb.py status REQ-003
+```
+
+| Claude Code session | The same session on Kiro CLI |
+|---|---|
+| role file as system prompt | a custom agent generated per session, `"prompt": "file://<role file>"`, deleted after it |
+| allowed tools, `Bash(git diff:*)`, extra dirs | `permissions.rules` for `fs_read`, `fs_write`, `shell`; anything else is an *ask*, and a headless run denies every *ask* |
+| read-only reviewers | agent `tools: ["read", "shell"]`, no write rule |
+| `PreToolUse` hook → `agent-guard.py` (the golden rule: no push, no write outside the work area, frozen tests) | the same script as the agent's `PreToolUse` hook; it understands Kiro's tool names, exit 2 blocks |
+| model tiers (Sonnet, Opus) and effort | `kiro_models` in `config.yaml`, `--model`, `--effort` |
+| usage limit pauses the run | Kiro throttling / credit errors pause it the same way |
+
+`tests/kiro/test_phaseb_kiro.py` runs the real `phaseb.py` session code against a stand-in Kiro CLI that loads the
+generated agent and fires its hook: writes inside the work area pass; writes outside it, `git push` and edits to
+frozen tests are blocked; a credit limit pauses the run without spending a visit.
+
+**What is not proven yet:** a full Phase B run with Kiro as the host. The KPIs below were measured with Claude Code;
+Kiro CLI does not report tokens or cost per session, so a Kiro run is measured in sessions, wall time, gates and
+defects, and in Kiro credits from its own usage page.
+
 ## Limitations of this edition
 
-- **Phase B is replayed, not run.** Building ECU software, integrating it and driving it in CARLA needs the X-Verse
-  simulator (Docker images, QNX SDP, CARLA). `/nivi-replay` shows what Phase B did on two real requests instead.
+- **Phase B needs an X-Verse.** Building ECU software, integrating it and driving it in CARLA needs the X-Verse
+  simulator (Docker images, QNX SDP, CARLA). Without it, `/nivi-replay` shows what Phase B did on two real requests.
+- **Phase B on Kiro is new.** The Kiro host is tested against a stand-in CLI, not yet in a full run; the recorded
+  evidence comes from the Claude Code host. Kiro model ids in `config.yaml` should be checked with
+  `kiro-cli chat --list-models --format json`.
 - **The integration step is a desk spike.** With no running ECUs, the System Integration Architect maps every ECU and
   hop and finds what a desk check can find (missing providers, two writers, ID collisions); every other interface
   field stays *assumed*, and the readiness review sees that.
@@ -169,12 +203,13 @@ the numbers do not claim.
 | `apm.yml`, `.apm/` | The APM package: 1 instruction (Kiro steering), 6 agents, 5 skills (`kiro/build_apm.py` generates the agents from `claude/agents/`) |
 | `.kiro/` | The same, already deployed for Kiro (`apm install` writes it) |
 | `scripts/` | The factory's deterministic half: state, journal, use-case tools, criteria, spec simulation, SIA, KPIs, and the Phase B orchestrator |
+| `scripts/llm_host.py`, `kiro/phaseb_ready.py` | Phase B on Kiro CLI: one generated agent per session, and the check that this PC can run it |
 | `claude/`, `roles/`, `skills/` | The procedures and role briefs the agents follow (Claude Code edition, shared) |
 | `constitution.md`, `docs/design.md` | The factory's rules and its design |
 | `knowledge/`, `cache/` | X-Verse know-how, the signal catalogue, the reference XDL: what the agents use instead of a knowledge-base server |
 | `examples/hpc/` | The full Phase A record of REQ-002 (use case, reviews, spec simulation, traceability) |
 | `evidence/` | KPIs, evidence summaries and traces of REQ-001 and REQ-002 |
-| `tests/kiro/` | Package tests: manifest, primitives, no sensitive data, the offline demo |
+| `tests/kiro/` | Package tests: manifest, primitives, no sensitive data, the offline demo, Phase B on a stand-in Kiro CLI |
 
 ## Rules the factory keeps
 
@@ -187,7 +222,7 @@ the numbers do not claim.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests/kiro -v     # this package (10 tests, offline)
+python3 -m unittest discover -s tests/kiro -v     # this package (16 tests, offline)
 bash tests/run.sh                                 # the factory's regression suite
 ```
 

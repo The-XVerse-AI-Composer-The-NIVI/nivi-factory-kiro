@@ -11,6 +11,11 @@ models:
   opus: claude-opus-5-5
   sonnet: claude-sonnet-5-5
   haiku: claude-haiku-5-5
+llm_host: claude          # Kiro edition: who runs Phase B's LLM sessions (claude | kiro); `phaseb.py start REQ --host kiro`
+kiro_models:              # the same tiers on Kiro CLI; check the ids with `kiro-cli chat --list-models --format json`
+  opus: claude-opus-5.5
+  sonnet: claude-sonnet-5.5
+  haiku: claude-haiku-5.5
 limits:
   review_rounds: 3            # GO / RETURN loops before asking the human
   attempts_per_tier: 3        # escalation ladder: sonnet x3 -> opus x3 -> human

@@ -93,7 +93,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:4a8b52e591712cab60dfae9cd2d0ed405cd36fa6ad090d4a30575c19a1ecbbc7
+  content_hash: sha256:eafc0339621322dec9507ec236f76ffc4a9c828732134532683b9555844c7a2b
 - kind: project-relative
   target: kiro
   value: .kiro/skills/spec-review
@@ -156,7 +156,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:3fb2b93c210b0fc0cedc346074c00949122cb97a4122d0cfaa478b32fb8d451d
+  content_hash: sha256:5ced78c8c441141e48778a05ada9bab7f6475ea428b0f1daf9407dbdc1f2c73c
 local_deployed_files:
 - .kiro/agents/nivi-feature-interaction.md
 - .kiro/agents/nivi-readiness-reviewer.md
@@ -183,8 +183,8 @@ local_deployed_file_hashes:
   .kiro/agents/nivi-sys-reviewer.md: sha256:982750e9e7ed28c973cca9bca85330aecaa460acd72fd4311484cfd2df62f5d4
   .kiro/agents/nivi-uc-writer.md: sha256:5c6f9daf55041648190fb600ac9bb2e5e53ce5e95e85834ee4921123be28d31c
   .kiro/skills/nivi-replay/SKILL.md: sha256:c05a3483b67e864993aa9264d61335337e8c0ac4c9822b60363570a2a963910d
-  .kiro/skills/nivi/SKILL.md: sha256:4a8b52e591712cab60dfae9cd2d0ed405cd36fa6ad090d4a30575c19a1ecbbc7
+  .kiro/skills/nivi/SKILL.md: sha256:eafc0339621322dec9507ec236f76ffc4a9c828732134532683b9555844c7a2b
   .kiro/skills/spec-review/SKILL.md: sha256:9ae3e7bb4fcbbef7a653a13ce7a2486e791443e91a54bd49bc5515704316c940
   .kiro/skills/spec-writing/SKILL.md: sha256:e54065f357d2ae336ef6d1d31791ec0b7cd65b70eab7af52f0ad6cd58ec170ab
   .kiro/skills/test-design/SKILL.md: sha256:9e527339a60a2ef624dd8216c33bc3dd42654793cb7c8675d76ad2533ab4e202
-  .kiro/steering/nivi-kiro.md: sha256:3fb2b93c210b0fc0cedc346074c00949122cb97a4122d0cfaa478b32fb8d451d
+  .kiro/steering/nivi-kiro.md: sha256:5ced78c8c441141e48778a05ada9bab7f6475ea428b0f1daf9407dbdc1f2c73c

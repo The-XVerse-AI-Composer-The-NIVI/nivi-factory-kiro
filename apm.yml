@@ -4,7 +4,8 @@ description: >-
   The NIVI Factory, Kiro edition: an AI software factory for automotive features. One sentence from a product owner
   becomes an ASPICE-traceable use case (interview, requirements per ECU, signals, routes, executable acceptance
   criteria), checked by scripts, reviewed by independent agents and simulated before any code; Phase B (build per
-  ECU x team, integration and system tests on the X-Verse simulator) is replayed from two real recorded requests.
+  ECU x team, integration and system tests on the X-Verse simulator) runs on Kiro CLI where an X-Verse exists and is
+  replayed from two real recorded requests everywhere else.
 author: The X-Verse AI Composer — The NIVI
 license: Apache-2.0
 targets:
@@ -16,3 +17,4 @@ scripts:
   kpi: python3 scripts/nivi_demo.py --kpi
   test: python3 -m unittest discover -s tests/kiro -v
   build: python3 kiro/build_apm.py
+  phaseb-ready: python3 kiro/phaseb_ready.py

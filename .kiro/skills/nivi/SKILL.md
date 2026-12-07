@@ -1,6 +1,6 @@
 ---
 name: nivi
-description: "The NIVI Factory conductor. Use when the user types /nivi followed by a feature in their own words (for example 'AEB: brake automatically when an obstacle gets too close'), or /nivi status, /nivi resume REQ-nnn, /nivi demo, /nivi replay. Drives Phase A (interview, use case, checks, independent reviews, spec simulation, readiness) to the H1 approval, then replays Phase B."
+description: "The NIVI Factory conductor. Use when the user types /nivi followed by a feature in their own words (for example 'AEB: brake automatically when an obstacle gets too close'), or /nivi status, /nivi resume REQ-nnn, /nivi demo, /nivi replay. Drives Phase A (interview, use case, checks, independent reviews, spec simulation, readiness) to the H1 approval, then runs Phase B on Kiro when this PC has an X-Verse (else replays it)."
 ---
 # NIVI conductor (Kiro edition)
 
@@ -58,8 +58,15 @@ and how the factory's Claude Code procedures map onto Kiro. Read it first if it 
     On approval: `S/nivi_state.py approve REQ --gate H1 --by "PO (Kiro)" --baseline BL-REQ-<UC>-v1.0 --version 1.0`;
     in the specs folder `git add -A && git commit -qm "<UC> v1.0 approved (H1)" && git tag BL-REQ-<UC>-v1.0`
     (local only); `S/nivi_state.py set REQ --state H1 --step H1-approved`.
-14. **Phase B.** Say that Phase B builds on the real X-Verse (Docker, QNX, CARLA), which this PC does not have, and
-    offer the `nivi-replay` skill to show what Phase B did for two real requests.
+14. **Phase B.** Run `python3 NIVI/kiro/phaseb_ready.py` and show its checklist.
+    - **Exit 0** (Kiro CLI logged in, Docker, an X-Verse workspace): offer (1 live Phase B on Kiro, recommended ·
+      2 replay). Live: `python3 NIVI/scripts/phaseb.py start REQ --host kiro` (it returns at once; each step is a
+      fresh Kiro CLI session with a generated role agent, the golden-rule guard as its PreToolUse hook). Follow it with
+      `python3 NIVI/scripts/phaseb.py status REQ`; when it waits for a human node, show the question with numbered
+      options and answer with `phaseb.py decide REQ --choice "<option>"`, then `start` again. H2 at the end:
+      `phaseb.py h2 REQ --by "PO (Kiro)"`.
+    - **Exit 1** (the usual judge PC): say which checks failed, that Phase B builds on a real X-Verse (Docker, QNX,
+      CARLA), and offer the `nivi-replay` skill to show what Phase B did for two real requests.
 
 ## Finish every turn with
 The request ID and state; what was done (paths); what is next, or the question you are waiting for.

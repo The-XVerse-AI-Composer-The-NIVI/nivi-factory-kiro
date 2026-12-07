@@ -2,7 +2,8 @@
 """NIVI Factory Phase B orchestrator: SWE.1 -> SYS.5 after H1, unattended until a human node (design §3, §8, §9).
 
 Deterministic: this script decides the order, the loops and the gates. LLM roles (roles/*.md) only do the work
-inside a step, each as a fresh headless `claude -p` session on the Claude subscription (never API keys).
+inside a step, each as a fresh headless `claude -p` session on the Claude subscription (never API keys), or (Kiro
+edition, `start REQ --host kiro`) as a Kiro CLI session with a generated custom agent (scripts/llm_host.py).
 
   start  REQ                  run in the background (log: <workspace>/.phaseb/run.log); returns at once
   run    REQ [--until STEP]   run in the foreground until done, a human node, or STEP
@@ -46,6 +47,7 @@ import nivi_paths  # noqa: E402  (v0.20: portable paths)
 import module_src  # noqa: E402  (v0.20.5: pinned module sources)
 import progress  # noqa: E402  (audit 2026-11-14: progress fingerprint per loop turn)
 import capabilities  # noqa: E402  (audit 2026-11-14: role capability matrix)
+import llm_host  # noqa: E402  (Kiro edition: Phase B sessions on Claude Code or on Kiro CLI)
 
 CFG = nivi_paths.config()      # v0.22: config.yaml + learnt ECU catalogue (knowledge/catalogue)
 LIM = CFG.get("limits", {})
@@ -330,6 +332,19 @@ class Run:
         env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_API") and k != "ANTHROPIC_AUTH_TOKEN"}
         env["NIVI_WRITE_ROOTS"] = "" if read_only else ":".join(str(Path(w)) for w in writes)
         env["NIVI_DENY_PATHS"] = ":".join(str(Path(d)) for d in deny)
+        host = llm_host.host_of(self.st, CFG)
+        kiro_agent_file = None
+        if host == "kiro":      # Kiro edition: the same session as a Kiro CLI custom agent (scripts/llm_host.py)
+            model = llm_host.kiro_model(model, CFG)
+            work = {str(cwd), *map(str, writes), *map(str, add_dirs)}
+            agent = llm_host.kiro_agent(
+                llm_host.agent_name(self.req, n, role), role, sysfile, model, tools,
+                read_dirs=work | {str(HOME / "skills"), str(HOME / "roles"), str(HOME / "knowledge")},
+                write_dirs=work, read_only=read_only, guard=SCRIPTS / "agent-guard.py",
+                guard_env={k: env[k] for k in ("NIVI_WRITE_ROOTS", "NIVI_DENY_PATHS")})
+            kiro_agent_file = llm_host.write_agent(agent)
+            cmd = llm_host.kiro_cmd(agent["name"], prompt, model, EFFORT.get(role, "medium"))
+            env = llm_host.kiro_env(env)
         # v0.23.16: a harness run in the foreground may take longer than Claude Code's 10-min Bash cap; with the cap it
         # was moved to the background and the agent started a second run (XV-STUDIO 065, timeout). Allow up to the
         # session limit minus 5 min.
@@ -357,8 +372,15 @@ class Run:
                 p, timed_out = None, True
             finally:
                 stop_group(pg)
+                if kiro_agent_file:
+                    kiro_agent_file.unlink(missing_ok=True)
         out = ""
-        for ln in reversed(stream.read_text(errors="replace").splitlines()):
+        if host == "kiro":
+            kj = llm_host.parse_kiro(stream.read_text(errors="replace"), p.stderr_text if p else "",
+                                     p.returncode if p else 124)
+            out = json.dumps({"type": "result", "result": kj["result"], "is_error": kj["is_error"], "usage": {},
+                              "num_turns": 0, "host": "kiro", "limit": kj["limit"], "stderr": kj["stderr"]})
+        for ln in ([] if host == "kiro" else reversed(stream.read_text(errors="replace").splitlines())):
             if '"result"' in ln:
                 try:
                     if json.loads(ln).get("type") == "result":
@@ -382,6 +404,12 @@ class Run:
                 t["context"] += ctx
                 t["output"] += u.get("output_tokens", 0)
             use = f" [{j.get('num_turns', 0)} turns, ctx {ctx / 1e6:.2f} M, out {u.get('output_tokens', 0) / 1e3:.0f} k]"
+            if host == "kiro":
+                use = " [kiro: no per-session usage reported]"
+                if j.get("limit"):
+                    text += f"\nKIRO-LIMIT: hit your Kiro usage limit ({j['limit']})"
+                if err and not text.strip():
+                    text = j.get("stderr", "")
         except Exception:  # noqa: BLE001
             err = True
             text = out[-4000:] if out else (p.stderr[-4000:] if p else "timeout")
@@ -395,7 +423,7 @@ class Run:
             with LOCK:
                 self.st["visits"] -= 1
             self.log(f"LLM {n:03d} {role}: subscription usage limit ({lim.group(0)[:120]})")
-            raise Human("usage-limit", f"Claude subscription usage limit reached: {lim.group(0)[:160]}. "
+            raise Human("usage-limit", f"{'Kiro' if host == 'kiro' else 'Claude subscription'} usage limit reached: {lim.group(0)[:160]}. "
                         "Nothing was lost; the step restarts from where it stopped.",
                         ["Continue after the reset", "Stop here"])
         res = {"status": "error", "summary": "no NIVI-RESULT line"}
@@ -6263,6 +6291,9 @@ def main():
         p.add_argument("req")
         if c == "run":
             p.add_argument("--until")
+        if c in ("start", "run"):
+            p.add_argument("--host", choices=["claude", "kiro"],
+                           help="Kiro edition: who runs the LLM sessions (kept for the run; default claude)")
     p = sp.add_parser("decide"); p.add_argument("req"); p.add_argument("--choice", required=True); p.add_argument("--note")
     p = sp.add_parser("answer", help="v0.23.14: answer a team question (as the board does)")
     p.add_argument("req"); p.add_argument("--node", required=True); p.add_argument("--choice", required=True)
@@ -6290,6 +6321,13 @@ def main():
     p = sp.add_parser("pin", help="v0.19: pin the run to a factory release (default: the latest); only at a gate")
     p.add_argument("req"); p.add_argument("--version")
     a = ap.parse_args()
+    if a.cmd in ("start", "run") and a.host:
+        r_ = Run(a.req)
+        if a.host == "kiro" and not llm_host.available():
+            sys.exit(f"--host kiro: `{llm_host.KIRO_BIN}` is not on PATH (install Kiro CLI, then `kiro-cli login`)")
+        r_.st["host"] = a.host
+        r_.save()
+        r_.log(f"HOST {a.host}")
     if a.cmd == "run":
         exec_pinned(Run(a.req), sys.argv[1:])
         sys.exit(run(a.req, a.until))
