@@ -12,9 +12,46 @@ which needs the X-Verse simulator, is replayed from two real requests.
 
 ![How a feature goes through NIVI](docs/img/factory-flow.png)
 
-## Try it in 60 seconds, without AI
+## Why NIVI
 
-Python 3.10+ and PyYAML (`pip install -r requirements.txt`):
+**The problem.** A vehicle feature such as emergency braking crosses several ECUs (sensor fusion, ADAS, vehicle
+control, the driver's cluster) and several teams, each with its own software stack. In practice every team can be
+green against its own tests while the system is not: in our own deliveries, every defect that cost a test drive sat
+*between* two boxes. AI coding agents make this worse in a new way: an AI team can be busy without making progress,
+retrying the same failure in session after session, and a model asked whether its own work is good usually says yes.
+
+**The idea.** Run AI agents the way the automotive industry already runs people: as an OEM and its suppliers.
+- **The PO says what, once.** One sentence, then a short interview. Everything after that is traced back to it.
+- **A contract before any code (Phase A).** A use case with one requirement per ECU, the signals, the network routes
+  and acceptance criteria a machine can check. Scripts check it, independent agents review it, a spec simulation runs
+  it. The PO approves it at **H1** and it is frozen.
+- **Suppliers build against the contract (Phase B).** One package per ECU × team, built in parallel: tests first,
+  then code, static analysis, an independent code review. Then integration, system tests and a drive in CARLA. The PO
+  accepts the evidence at **H2**.
+- **A script decides the flow, never a model.** Order, loops, retries, budgets and gates are code. Agents do the work;
+  a model never approves its own output.
+- **A role for the space between the teams.** The System Integration Architect maps every ECU and route, measures the
+  interfaces, answers teams' boundary questions with experiments, and owns failures that cross ECUs.
+- **A factory that learns.** After every request, what it proved (build facts, traps, lessons) becomes factory
+  knowledge for the next one.
+
+The result is traceable the way ASPICE asks for it: need → system requirement → software requirement → test → result,
+both ways.
+
+![Where NIVI works in the ASPICE V](docs/img/aspice-v.png)
+
+## Prerequisites
+
+| For | You need |
+|---|---|
+| The offline demo and the tests | Python 3.10 or newer, PyYAML (`pip install -r requirements.txt`), git |
+| Phase A in Kiro | [Kiro](https://kiro.dev) (IDE or CLI) signed in, with any model it offers ("Auto" works) |
+| Installing as a package | [APM](https://microsoft.github.io/apm/) 0.39 or newer (optional: the cloned repository already holds `.kiro/`) |
+| Phase B live | The X-Verse simulator (Docker, CARLA 0.9.15, QNX SDP for QNX ECUs). Not needed here: Phase B is replayed. |
+
+No API key, Docker, GPU or simulator is needed to evaluate this package.
+
+## Try it in 60 seconds, without AI
 
 ```bash
 git clone https://github.com/The-XVerse-AI-Composer-The-NIVI/nivi-factory-kiro.git && cd nivi-factory-kiro
@@ -53,11 +90,32 @@ the measured KPIs of two real requests. Exit 0 = every gate passed.
 Every step ends with a script gate (`uc_tools.py`, `criteria.py`, `specsim.py`, `sia.py`). A model never decides that
 its own work is good enough.
 
+## How it is built
+
+```
+ you ──/nivi──▶ conductor (skill `nivi`)            one Kiro chat; keeps its own context small
+                  │  runs the flow step by step, asks you at the stops (triage, interview, H1)
+                  ├──▶ sub-agents (.kiro/agents/)     fresh context each: nivi-uc-writer, nivi-feature-interaction,
+                  │                                   nivi-sia, nivi-sys-reviewer, nivi-spec-sim, nivi-readiness-reviewer
+                  │        └── follow skills (.kiro/skills/: spec-writing, spec-review, test-design)
+                  └──▶ scripts (scripts/*.py)          the gates and the state: nivi_state, journal, uc_tools,
+                                                       criteria, specsim, sia, kpi — deterministic, no model
+ steering rule (.kiro/steering/nivi-kiro.md)          always loaded: where the factory is, tool mapping, hard rules
+ files (nivi-work/<feature>/specs/…)                  every work product, in a local git repo; H1 = a local tag
+```
+
+- **The conductor never writes the use case.** It passes paths to a sub-agent and reads back a short summary, so a
+  long run does not drown in its own context.
+- **Writers and reviewers are different agents**, and a reviewer can only write its review file.
+- **The scripts are the same ones the full factory uses** with Claude Code on the real X-Verse. The Kiro edition adds
+  the steering rule, the conductor skill, generated agents (`kiro/build_apm.py` builds them from `claude/agents/`) and
+  the offline demo. It does not fork the factory.
+
 ## Install it as an APM package
 
 ```bash
 pip install apm-cli            # or: brew install apm · curl -sSL https://aka.ms/apm-unix | sh
-apm install The-XVerse-AI-Composer-The-NIVI/nivi-factory-kiro#v1.0.1 --target kiro
+apm install https://github.com/The-XVerse-AI-Composer-The-NIVI/nivi-factory-kiro#v1.0.2 --target kiro
 ```
 
 APM deploys the steering rule, agents and skills into your project's `.kiro/`. The factory's scripts stay in
@@ -79,6 +137,30 @@ Measured by the factory itself on two real requests ([evidence/IMPACT.md](eviden
 Between the two requests the factory learnt from its own journal. The first-time-right rate went up for test writing
 (58 % → 78 %), SW architecture (33 % → 67 %) and system architecture (50 % → 80 %). The impact page also lists what
 the numbers do not claim.
+
+## Limitations of this edition
+
+- **Phase B is replayed, not run.** Building ECU software, integrating it and driving it in CARLA needs the X-Verse
+  simulator (Docker images, QNX SDP, CARLA). `/nivi-replay` shows what Phase B did on two real requests instead.
+- **The integration step is a desk spike.** With no running ECUs, the System Integration Architect maps every ECU and
+  hop and finds what a desk check can find (missing providers, two writers, ID collisions); every other interface
+  field stays *assumed*, and the readiness review sees that.
+- **No knowledge-base server.** The agents use the bundled guides, signal catalogue and reference XDL instead.
+- **CHANGE and PROBLEM requests** need a feature that Phase B has built, so this edition runs the NEW flow.
+- **Cybersecurity (TARA, ISO/SAE 21434)** is designed but not part of the flow yet.
+- **A full Phase A run uses many model calls** (interview, writing, three reviewers, simulation): expect tens of
+  minutes, depending on the model.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `/nivi` is not offered in Kiro | Open the repository folder itself (the one with `.kiro/`), and trust the workspace: Kiro loads workspace agents and skills only in a trusted workspace. |
+| Kiro asks before every command | Expected: it asks before shell commands. Allow `python3 *` for this workspace to run the flow without interruptions. |
+| `ModuleNotFoundError: No module named 'yaml'` | `pip install -r requirements.txt` |
+| An agent says a script or file is missing | It looked in the wrong folder: the factory folder is the one holding `scripts/nivi_paths.py` (the repository root, or `apm_modules/The-XVerse-AI-Composer-The-NIVI/nivi-factory-kiro/` after `apm install`). |
+| "golden guard / tryout / Docker / CARLA not available" | Expected here: those steps belong to the real X-Verse. The flow goes on with the next Phase A step. |
+| Start again from scratch | Delete `nivi-work/`, `requests/`, `registry/` and `journal/`; then `python3 scripts/nivi_demo.py` reinstalls the example. |
 
 ## What is in the package
 
@@ -105,9 +187,14 @@ the numbers do not claim.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests/kiro -v     # this package (9 tests, offline)
+python3 -m unittest discover -s tests/kiro -v     # this package (10 tests, offline)
 bash tests/run.sh                                 # the factory's regression suite
 ```
+
+## The team and the full story
+
+NIVI is built by **The X-Verse AI Composer — The NIVI**. The full story (the PO board, the team crews, the lessons
+register, the roadmap) is on the organization page: https://github.com/The-XVerse-AI-Composer-The-NIVI
 
 ## License
 
