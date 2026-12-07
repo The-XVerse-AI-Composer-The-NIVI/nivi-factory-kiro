@@ -44,7 +44,7 @@ PATH_KEYS = ("file_path", "path", "filePath", "file", "target", "target_file", "
 def kiro_paths(inp):
     """Every file path a Kiro tool input names: path-like keys, `paths: [...]`, V2 `operations: [{path}]`."""
     out = [inp[k] for k in PATH_KEYS if isinstance(inp.get(k), str) and inp.get(k)]
-    for k in ("paths", "files"):
+    for k in ("paths", "files", "image_paths"):
         if isinstance(inp.get(k), list):
             out += [x for x in inp[k] if isinstance(x, str) and x]
     for op in inp.get("operations") or []:
